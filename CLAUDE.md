@@ -11,7 +11,8 @@ Read with this file:
 ## Status
 
 Steps 1 to 4 of the build order are built, tested on made-up samples and checked against the live
-feed. For the week's advice, update `inputs/my_team.yaml`, then run `fpl-agent recommend --publish`.
+feed. For the week's advice, set `FPL_TEAM_ID` in `.env`, put moves made since the last
+deadline in `inputs/my_moves.yaml`, then run `fpl-agent recommend --publish`.
 Projections come from FPL's `ep_next` and the manual CSV only. No outside site is automated: none
 clearly allows it, see `docs/source-terms.md`. Still missing from step 4: win, clean sheet and team
 goal odds, and the flip-flop check, which needs step 6. Never log in to FPL, never store FPL
@@ -98,8 +99,9 @@ Base `https://fantasy.premierleague.com/api/`. Unofficial and undocumented.
 
 - `bootstrap-static/`, `fixtures/`, `element-summary/{player_id}/`
 - `entry/{team_id}/history/`, `entry/{team_id}/event/{gw}/picks/`
-- `picks/` shows the squad at the last deadline, not transfers made since. Selling prices need a
-  login, so Jay types squad changes, bank, free transfers and selling prices into `inputs/my_team.yaml`
+- `picks/` shows the squad at the last deadline, not transfers made since. Jay supplies those in
+  `inputs/my_moves.yaml`. `entry/{team_id}/transfers/` gives purchase prices, so selling prices, bank
+  and free transfers are calculated without a login
 
 Quirks: keep the trailing slash. `now_cost` is in tenths (68 = 6.8m). `form`, `ep_next` and
 `expected_goals` are strings. `chance_of_playing_next_round` can be null, so read `status` and

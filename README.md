@@ -25,9 +25,27 @@ uv run fpl-agent status
 It shows the next deadlines, your squad at the last deadline and any injury or ban flags. If the
 feed is missing, stale or malformed, it says so and exits with an error.
 
+### Set your team
+
+Put your FPL ID in `.env`, copy `samples/my_moves.example.yaml` to `inputs/my_moves.yaml`, then:
+
+```bash
+uv run fpl-agent team
+```
+
+Your squad, selling prices, bank, chips and free transfers are worked out from FPL's public
+records. The file only adds moves made since the last deadline, which FPL does not show publicly.
+Clear those moves once the deadline passes. Without an ID, fill in `inputs/my_team.yaml` instead.
+
+To see the transfers you made for each gameweek:
+
+```bash
+uv run fpl-agent transfers
+```
+
 ### Check a plan
 
-Copy `samples/my_team.yaml` and `samples/plan.yaml` to `inputs/`, fill them in, then:
+Copy `samples/plan.yaml` to `inputs/`, fill it in, then:
 
 ```bash
 uv run fpl-agent check
@@ -38,7 +56,7 @@ anything fails it says to make no transfer and lists every reason. Points hits, 
 the players named in `config.yaml`, and injury doubts are flagged. Add `--sample` to try it on
 made-up data.
 
-Re-confirm `my_team.yaml` before each check: a team confirmed more than 6 hours ago, or before the
+Update `confirmed_at` before each check: a team confirmed more than 6 hours ago, or before the
 last deadline, is refused. The engine also compares its rules with the ones FPL publishes and
 refuses to pass a plan if they differ.
 
@@ -81,7 +99,7 @@ uv run pytest
 | `CLAUDE.md` | The spec: goal, rules, checks, data sources and build order |
 | `config.yaml` | Every limit and threshold |
 | `STATE.md` | Squad and plan as of 29 Dec 2026. Goes stale daily; live data always wins |
-| `src/fpl_agent/` | The code. `client.py` fetches, `models.py` validates, `rules.py` checks plans, `projections.py` combines sources, `advice.py` decides, `site.py` writes the page |
+| `src/fpl_agent/` | The code. `client.py` fetches, `models.py` validates, `rules.py` checks plans, `projections.py` combines sources, `team.py` works out the team, `advice.py` decides, `site.py` writes the page |
 | `samples/` | A made-up feed for tests and the demo. No real FPL data |
 | `.env.example` | Settings template. Copy to `.env`, which is never committed |
 

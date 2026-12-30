@@ -1,0 +1,13 @@
+# Copy to inputs/my_moves.yaml, which git ignores. Used with FPL_TEAM_ID in .env.
+# FPL's public records supply the squad, prices, bank, chips and free transfers. This file only
+# adds what they cannot show: moves made since the last deadline.
+
+gameweek: 19                               # the next deadline
+confirmed_at: 2030-01-02T06:30:00-05:00    # when you last checked the app, with UTC offset
+
+moves: []                                  # none since the last deadline
+#  - {out: Konsa, in: Elvedi, paid: 4.5}   # paid is optional. Today's price is used without it
+
+# Optional: what the app shows now. These win if they differ, and the difference is reported.
+# bank: 0.1
+# free_transfers: 1

@@ -33,6 +33,7 @@ def make_player(player_id, club, element_type):
         "team": club,
         "element_type": element_type,
         "now_cost": 40 + player_id % 45,
+        "cost_change_start": 0,
         "status": "a",
         "news": "",
         "chance_of_playing_next_round": None,

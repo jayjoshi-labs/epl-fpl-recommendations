@@ -1,6 +1,8 @@
 """Command line.
 
 fpl-agent status: show deadlines, squad and flags.
+fpl-agent team: show the team worked out from FPL's records.
+fpl-agent transfers: list the transfers made for each gameweek.
 fpl-agent check: test a plan against every rule before it is recommended.
 fpl-agent projections: combine projected points and show where they fall short.
 fpl-agent recommend: this week's advice. --publish also writes the web page.
@@ -15,10 +17,11 @@ from zoneinfo import ZoneInfo
 from . import sample, settings, site
 from .advice import Advice, Adviser
 from .client import FeedError, FplClient, check_fixtures
-from .inputs import load_plan, load_projections, load_team, load_watchlist
+from .inputs import load_moves, load_plan, load_projections, load_team, load_watchlist
 from .models import POSITIONS, Bootstrap, EntryHistory, Picks, Player, format_price
 from .projections import ProjectionLimits, combine
-from .rules import Limits, Plan, TeamState, Verdict, check_plan
+from .rules import CHIPS, Limits, Plan, TeamState, Verdict, check_plan
+from .team import BuiltTeam, build_team
 
 PAGE = settings.ROOT / "docs" / "index.html"
 EASTERN = ZoneInfo("America/New_York")
@@ -29,7 +32,9 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     for name, text in (
         ("status", "show deadlines, squad and flags"),
-        ("check", "check inputs/my_team.yaml and inputs/plan.yaml against every rule"),
+        ("team", "show the squad, prices, bank and free transfers"),
+        ("transfers", "list the transfers made for each gameweek"),
+        ("check", "check the current team and inputs/plan.yaml against every rule"),
         ("projections", "combine inputs/manual_projections.csv with FPL's own numbers"),
         ("recommend", "this week's advice"),
     ):
@@ -61,8 +66,14 @@ def main(argv: list[str] | None = None) -> int:
             if args.command == "status":
                 print(status_report(client, team_id, now, limits))
                 return 0
+            if args.command == "team":
+                print(team_report(client, team_id, now, limits, folder))
+                return 0
+            if args.command == "transfers":
+                print(transfers_report(client, team_id, now, limits))
+                return 0
             if args.command == "projections":
-                print(projection_report(client, now, projection_limits, folder))
+                print(projection_report(client, team_id, now, projection_limits, limits, folder))
                 return 0
             if args.command == "recommend":
                 groups = (projection_limits, limits, advice_limits)
@@ -118,27 +129,111 @@ def status_report(client: FplClient, team_id: int | None, now: datetime, limits:
     return "\n".join(lines)
 
 
+def read_team(
+    client: FplClient,
+    team_id: int | None,
+    feed: Bootstrap,
+    now: datetime,
+    limits: Limits,
+    folder: Path,
+) -> tuple[BuiltTeam | None, TeamState, EntryHistory | None]:
+    """The team from FPL's records if my_moves.yaml is there, or else typed in full."""
+    history = None
+    if team_id is not None:
+        fetched = client.entry_history(team_id)
+        fetched.require_fresh(limits.max_age_hours, now)
+        history = fetched.data
+    locked, upcoming = feed.last_locked_gameweek(now), feed.upcoming_gameweeks(now)
+    moves_file = folder / "my_moves.yaml"
+    if history is None or not moves_file.exists():
+        return None, load_team(folder / "my_team.yaml", feed), history
+    if locked is None or not upcoming:
+        raise FeedError("the team can only be worked out between the first and last deadlines")
+
+    confirmed = load_moves(moves_file, feed)
+    if max(week.event for week in history.current) != locked.id:
+        raise FeedError(f"FPL's history does not include GW{locked.id} yet")
+    records = client.entry_transfers(team_id)
+    if records.as_of <= locked.deadline_time:
+        raise FeedError(f"FPL's transfer list is from before the GW{locked.id} deadline")
+    # A squad is fixed once its deadline passes, so an old cached copy is still right.
+    picks = client.lasting_picks(team_id, locked.id).data
+    built = build_team(
+        feed, picks, history, records.data, confirmed, limits.max_free_transfers, upcoming[0].id
+    )
+    return built, built.state, history
+
+
+def team_report(
+    client: FplClient, team_id: int | None, now: datetime, limits: Limits, folder: Path
+) -> str:
+    bootstrap = client.bootstrap()
+    bootstrap.require_fresh(limits.max_age_hours, now)
+    feed = bootstrap.data
+    built, team, _ = read_team(client, team_id, feed, now, limits, folder)
+    paid = built.paid if built else {}
+    lines = [f"Team for GW{team.gameweek}", f"  {'':<24}{'Paid':>7}{'Now':>7}{'Sells':>7}"]
+    for position in POSITIONS.values():
+        for player in feed.elements:
+            if player.id in team.selling_prices and player.position == position:
+                bought = format_price(paid[player.id]) if player.id in paid else "-"
+                sells = format_price(team.selling_prices[player.id])
+                now_text = format_price(player.now_cost)
+                name = f"{position} {player.web_name}"
+                lines.append(f"  {name:<24}{bought:>7}{now_text:>7}{sells:>7}")
+    lines += [f"  Bank: {format_price(team.bank)}", f"  Free transfers: {team.free_transfers}"]
+    lines.append(f"  Confirmed: {_eastern(team.confirmed_at)}")
+    lines += [f"  {note}" for note in (built.notes if built else ["Typed in full"])]
+    return "\n".join(lines)
+
+
+def transfers_report(client: FplClient, team_id: int | None, now: datetime, limits: Limits) -> str:
+    if team_id is None:
+        raise ValueError("Set FPL_TEAM_ID in .env or pass --team-id")
+    bootstrap, history = client.bootstrap(), client.entry_history(team_id)
+    for fetched in (bootstrap, history):
+        fetched.require_fresh(limits.max_age_hours, now)
+    records = client.entry_transfers(team_id)
+    locked = bootstrap.data.last_locked_gameweek(now)
+    if locked and records.as_of <= locked.deadline_time:
+        raise FeedError(f"FPL's transfer list is from before the GW{locked.id} deadline")
+
+    names = {player.id: player.web_name for player in bootstrap.data.elements}
+    chips = {play.event: CHIPS.get(play.name, play.name) for play in history.data.chips}
+    lines = ["Transfers by gameweek, newest first"]
+    for week in sorted(history.data.current, key=lambda week: -week.event):
+        made = [item for item in records.data if item.event == week.event]
+        chip = f", {chips[week.event]}" if week.event in chips else ""
+        cost = f", cost {week.event_transfers_cost} points" if week.event_transfers_cost else ""
+        lines.append(f"GW{week.event}{chip}{cost}" + ("" if made else ": none"))
+        for item in sorted(made, key=lambda item: item.time):
+            out = names.get(item.element_out, f"player {item.element_out}")
+            into = names.get(item.element_in, f"player {item.element_in}")
+            lines.append(
+                f"  {out} ({format_price(item.element_out_cost)}) to "
+                f"{into} ({format_price(item.element_in_cost)})"
+            )
+    return "\n".join(lines)
+
+
 def check_report(
     client: FplClient, team_id: int | None, now: datetime, limits: Limits, folder: Path
 ) -> tuple[str, bool]:
     bootstrap = client.bootstrap()
     bootstrap.require_fresh(limits.max_age_hours, now)
     feed = bootstrap.data
-    team = load_team(folder / "my_team.yaml", feed)
+    built, team, history = read_team(client, team_id, feed, now, limits, folder)
     plan = load_plan(folder / "plan.yaml", feed)
 
-    history: EntryHistory | None = None
-    notes = []
     locked = feed.last_locked_gameweek(now)
     if team_id is None:
-        notes.append("Squad not compared with FPL: no FPL_TEAM_ID set")
-    elif locked is not None:
-        fetched = client.entry_history(team_id)
-        picks = client.lasting_picks(team_id, locked.id)
-        # The history gains chips and must be recent. A squad is fixed once its deadline passes.
-        fetched.require_fresh(limits.max_age_hours, now)
-        history = fetched.data
-        notes += _changes_since_deadline(feed, picks.data, team)
+        notes = ["Squad not compared with FPL: no FPL_TEAM_ID set"]
+    elif built:
+        notes = built.notes
+    elif locked:
+        notes = _changes_since_deadline(feed, client.lasting_picks(team_id, locked.id).data, team)
+    else:
+        notes = []
 
     chips_played = history.chips if history else None
     verdict = check_plan(feed, team, plan, limits, now, chips_played)
@@ -149,7 +244,12 @@ def check_report(
 
 
 def projection_report(
-    client: FplClient, now: datetime, limits: ProjectionLimits, folder: Path
+    client: FplClient,
+    team_id: int | None,
+    now: datetime,
+    limits: ProjectionLimits,
+    rule_limits: Limits,
+    folder: Path,
 ) -> str:
     bootstrap, fixtures = client.bootstrap(), client.fixtures()
     for fetched in (bootstrap, fixtures):
@@ -159,8 +259,10 @@ def projection_report(
     typed = load_projections(folder / "manual_projections.csv", feed)
     combined = combine(feed, fixtures.data, typed, bootstrap.as_of, limits, now)
 
-    team_file = folder / "my_team.yaml"
-    owned = set(load_team(team_file, feed).selling_prices) if team_file.exists() else set()
+    owned = set()
+    if any((folder / name).exists() for name in ("my_team.yaml", "my_moves.yaml")):
+        _, team, _ = read_team(client, team_id, feed, now, rule_limits, folder)
+        owned = set(team.selling_prices)
     shown = owned | {item.player_id for item in typed}
     players = {player.id: player for player in feed.elements}
     clubs = {team.id: team.short_name for team in feed.teams}
@@ -231,12 +333,8 @@ def build_advice(client, team_id, now, all_limits, folder, watchlist):
     check_fixtures(feed, fixtures.data)
     typed = load_projections(folder / "manual_projections.csv", feed)
     combined = combine(feed, fixtures.data, typed, bootstrap.as_of, projection_limits, now)
-    team = load_team(folder / "my_team.yaml", feed)
-    chips = None
-    if team_id is not None:
-        history = client.entry_history(team_id)
-        history.require_fresh(limits.max_age_hours, now)
-        chips = history.data.chips
+    _, team, history = read_team(client, team_id, feed, now, limits, folder)
+    chips = history.chips if history else None
     adviser = Adviser(feed, fixtures.data, team, combined, limits, advice_limits, now, chips)
     advice = adviser.recommend(load_watchlist(watchlist, feed))
     return adviser, advice, min(bootstrap.as_of, fixtures.as_of)

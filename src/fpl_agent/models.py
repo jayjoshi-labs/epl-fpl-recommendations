@@ -55,6 +55,7 @@ class Player(FeedModel):
     team: int
     element_type: Literal[1, 2, 3, 4]
     now_cost: int = Field(gt=0)
+    cost_change_start: int  # since the season began
     status: Literal["a", "d", "i", "n", "s", "u"]
     news: str
     chance_of_playing_next_round: Percent | None
@@ -213,6 +214,15 @@ class ChipPlay(FeedModel):
 class EntryHistory(FeedModel):
     current: list[EntryGameweek] = Field(min_length=1)
     chips: list[ChipPlay]
+
+
+class TransferRecord(FeedModel):
+    element_in: int
+    element_in_cost: int = Field(gt=0)
+    element_out: int
+    element_out_cost: int = Field(gt=0)
+    event: int
+    time: UtcDatetime
 
 
 class Pick(FeedModel):

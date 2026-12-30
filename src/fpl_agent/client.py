@@ -13,12 +13,13 @@ from datetime import UTC, datetime, timedelta
 import httpx
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
-from .models import Bootstrap, EntryHistory, Fixture, Picks, PlayerSummary
+from .models import Bootstrap, EntryHistory, Fixture, Picks, PlayerSummary, TransferRecord
 
 BASE_URL = "https://fantasy.premierleague.com/api/"
 RETRY_STATUSES = {429, 500, 502, 503, 504}
 RETRY_WAITS = (1.0, 3.0)  # seconds before the second and third attempts
 FIXTURES = TypeAdapter(list[Fixture])
+TRANSFERS = TypeAdapter(list[TransferRecord])
 
 
 class FeedError(Exception):
@@ -77,6 +78,11 @@ class FplClient:
     def entry_history(self, team_id: int) -> Fetched[EntryHistory]:
         return self._get(f"entry/{_positive(team_id)}/history/", EntryHistory)
 
+    def entry_transfers(self, team_id: int) -> Fetched[list[TransferRecord]]:
+        """Every transfer up to the last deadline. A team that never made one has an empty list."""
+        path = f"entry/{_positive(team_id)}/transfers/"
+        return self._get(path, TRANSFERS, allow_empty=True)
+
     def picks(self, team_id: int, gameweek: int) -> Fetched[Picks]:
         """The squad at one deadline, which may be a temporary Free Hit squad."""
         path = f"entry/{_positive(team_id)}/event/{_positive(gameweek)}/picks/"
@@ -97,7 +103,9 @@ class FplClient:
                 return fetched
         raise FeedError(f"no lasting squad found up to gameweek {gameweek}")
 
-    def _get[T](self, path: str, schema: type[T] | TypeAdapter[T]) -> Fetched[T]:
+    def _get[T](
+        self, path: str, schema: type[T] | TypeAdapter[T], allow_empty: bool = False
+    ) -> Fetched[T]:
         response = self._request(path)
         as_of = self._clock() - timedelta(seconds=_cache_age(response))
         try:
@@ -105,7 +113,7 @@ class FplClient:
         except (json.JSONDecodeError, UnicodeDecodeError) as error:
             raise FeedError(f"{path} did not return JSON") from error
         # A bad gameweek number can come back as 200 with an empty list.
-        if not payload:
+        if not payload and not (allow_empty and payload == []):
             raise FeedError(f"{path} returned no data")
         try:
             if isinstance(schema, type) and issubclass(schema, BaseModel):

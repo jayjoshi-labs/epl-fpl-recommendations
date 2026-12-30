@@ -25,6 +25,7 @@ from .advice import WatchedMove
 from .models import SQUAD_SIZE, Bootstrap, Player
 from .projections import FPL_SOURCE, Projection
 from .rules import Plan, TeamState, Transfer, selling_price, simplify_name
+from .team import Confirmation, RecentMove
 
 
 class InputError(ValueError):
@@ -98,6 +99,29 @@ def load_team(path: Path, feed: Bootstrap) -> TeamState:
         free_transfers=typed.free_transfers,
         selling_prices=prices,
     )
+
+
+class MoveLine(TransferLine):
+    paid: Money | None = None
+
+
+class MovesFile(InputModel):
+    gameweek: int
+    confirmed_at: AwareDatetime
+    moves: list[MoveLine]
+    bank: Money | None = None
+    free_transfers: int | None = None
+
+
+def load_moves(path: Path, feed: Bootstrap) -> Confirmation:
+    typed = _load(path, MovesFile)
+    moves = [
+        RecentMove(
+            Transfer(find_player(feed, line.out).id, find_player(feed, line.into).id), line.paid
+        )
+        for line in typed.moves
+    ]
+    return Confirmation(typed.gameweek, typed.confirmed_at, moves, typed.bank, typed.free_transfers)
 
 
 def load_plan(path: Path, feed: Bootstrap) -> Plan:
