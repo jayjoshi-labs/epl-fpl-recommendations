@@ -1,10 +1,9 @@
-# epl-fpl-recomendations
+# EPL FPL Recommendations
 
 A Fantasy Premier League adviser for the 2026/27 season. It recommends only: it never logs in to
 FPL and never changes the team.
 
-**[See this week's team and advice](https://jayjoshi-labs.github.io/epl-fpl-recomendations/)**
-(works once GitHub Pages is switched on for the `docs/` folder)
+**[See this week's team and advice](https://jayjoshi-labs.github.io/epl-fpl-recommendations/)**
 
 **Status:** steps 1 to 4 of the build order in `CLAUDE.md` are built. Projections come from FPL and
 a hand-filled CSV. `docs/source-terms.md` says what each outside site allows.
