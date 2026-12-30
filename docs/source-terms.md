@@ -13,7 +13,7 @@ before automating a site. Nothing here is automated yet.
 | Prem Projections | Not addressed, ask first | No terms page found. `robots.txt` allows all, and says AI crawlers are handled separately |
 | FPL Advantage | Not addressed, ask first | No terms page found. `robots.txt` allows pages but blocks `/api/` |
 | Bearbones FPL | Unknown | Correct web address not known |
-| Fantasy Football Hub | No | Manual only, as `CLAUDE.md` says |
+| Fantasy Football Hub | No | Manual only, as `.claude/CLAUDE.md` says |
 
 Sources: [Solio terms](https://solioanalytics.com/legal/terms-of-service),
 [Solio user agreement](https://solioanalytics.com/legal/user-agreement),

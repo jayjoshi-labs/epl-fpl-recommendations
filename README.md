@@ -5,7 +5,7 @@ FPL and never changes the team.
 
 **[See this week's team and advice](https://jayjoshi-labs.github.io/epl-fpl-recommendations/)**
 
-**Status:** steps 1 to 4 of the build order in `CLAUDE.md` are built. Projections come from FPL and
+**Status:** steps 1 to 4 of the build order in `.claude/CLAUDE.md` are built. Projections come from FPL and
 a hand-filled CSV. `docs/source-terms.md` says what each outside site allows.
 
 ## Run it
@@ -96,7 +96,7 @@ uv run pytest
 
 | File | What it holds |
 |---|---|
-| `CLAUDE.md` | The spec: goal, rules, checks, data sources and build order |
+| `.claude/CLAUDE.md` | The spec: goal, rules, checks, data sources and build order |
 | `config.yaml` | Every limit and threshold |
 | `STATE.md` | Squad and plan as of 29 Dec 2026. Goes stale daily; live data always wins |
 | `src/fpl_agent/` | The code. `client.py` fetches, `models.py` validates, `rules.py` checks plans, `projections.py` combines sources, `team.py` works out the team, `advice.py` decides, `site.py` writes the page |

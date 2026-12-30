@@ -3,7 +3,7 @@
 A Fantasy Premier League adviser for Jay's team, 2026/27 season. RECOMMEND ONLY.
 Claude proposes moves, plain code checks them, and Jay makes every change himself in the FPL app.
 
-Read with this file:
+Read with this file, both in the repository root:
 
 - `config.yaml`: every limit and threshold
 - `STATE.md`: squad and plan as of 29 Dec 2026. Goes stale daily. Live data always wins.
