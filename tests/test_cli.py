@@ -1,7 +1,8 @@
+import httpx
 import pytest
 
-from fpl_agent import cli, settings
-from fpl_agent.client import FeedError
+from fpl_agent import cli, sample, settings
+from fpl_agent.client import FeedError, FplClient
 from fpl_agent.sample import SAMPLE_LIMITS, SAMPLE_NOW, SAMPLES, sample_client
 
 
@@ -93,3 +94,31 @@ def test_team_id_comes_from_the_environment_then_the_env_file(tmp_path, monkeypa
     monkeypatch.setenv("FPL_TEAM_ID", "seven")
     with pytest.raises(ValueError):
         settings.team_id(env_file)
+
+
+def aged_client(part, hours):
+    """The sample feed, with one kind of page served from an old web cache."""
+
+    def respond(request):
+        response = sample._respond(request)
+        if part in request.url.path:
+            response.headers["Age"] = str(hours * 3600)
+        return response
+
+    return FplClient(httpx.MockTransport(respond), clock=lambda: SAMPLE_NOW)
+
+
+def test_an_old_copy_of_a_past_squad_is_fine():
+    with aged_client("/picks/", 30) as client:
+        assert "Squad at the GW17 deadline" in cli.status_report(
+            client, 1, SAMPLE_NOW, SAMPLE_LIMITS
+        )
+        text, passed = cli.check_report(client, 1, SAMPLE_NOW, SAMPLE_LIMITS, SAMPLES)
+    assert passed
+    assert "Squad matches" in text
+
+
+@pytest.mark.parametrize("part", ["/history/", "/bootstrap-static/"])
+def test_old_copies_of_changing_data_are_refused(part):
+    with aged_client(part, 7) as client, pytest.raises(FeedError, match="hours old"):
+        cli.check_report(client, 1, SAMPLE_NOW, SAMPLE_LIMITS, SAMPLES)

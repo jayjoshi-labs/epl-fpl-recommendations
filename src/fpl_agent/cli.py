@@ -112,8 +112,8 @@ def status_report(client: FplClient, team_id: int | None, now: datetime, limits:
     elif locked is None:
         lines.append("No squad shown: the first deadline has not passed")
     else:
+        # A squad is fixed once its deadline passes, so an old cached copy is still right.
         picks = client.lasting_picks(team_id, locked.id)
-        picks.require_fresh(max_age, now)
         lines += _squad_lines(feed, picks.data, locked.id)
     return "\n".join(lines)
 
@@ -135,8 +135,8 @@ def check_report(
     elif locked is not None:
         fetched = client.entry_history(team_id)
         picks = client.lasting_picks(team_id, locked.id)
-        for item in (fetched, picks):
-            item.require_fresh(limits.max_age_hours, now)
+        # The history gains chips and must be recent. A squad is fixed once its deadline passes.
+        fetched.require_fresh(limits.max_age_hours, now)
         history = fetched.data
         notes += _changes_since_deadline(feed, picks.data, team)
 
