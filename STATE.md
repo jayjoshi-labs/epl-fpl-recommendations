@@ -1,17 +1,20 @@
 # State snapshot
 
-Taken Tue 29 Dec 2026, 9:37pm ET. Supplied by Jay. Never trust this once live data is available.
+Updated late on Tue 29 Dec 2026 ET from Jay's FPL screenshot. Never trust this once live data is available.
 
 ## Squad
 
+Selling prices in brackets, in millions.
+
 | Pos | Players |
 |---|---|
-| GK | Verbruggen, Petrovic |
-| DEF | De Cuyper, Muharemovic, Konsa, Van Hecke, Davis (Ipswich) |
-| MID | Wirtz, Gross, B.Fernandes, Gibbs-White, Tavernier |
-| FWD | Haaland, Calvert-Lewin, Evanilson |
+| GK | Verbruggen (4.7), Petrovic (4.5) |
+| DEF | De Cuyper (5.4), Muharemovic (5.4), Elvedi (4.5), Van Hecke (5.1), Davis, Ipswich (3.9) |
+| MID | Wirtz (7.9), Gross (5.9), B.Fernandes (11.7), Gibbs-White (7.9), Tavernier (6.4) |
+| FWD | Haaland (15.7), Calvert-Lewin (6.4), Evanilson (6.4) |
 
-- Free transfers for GW19: 2, or 1 if Konsa to Elvedi has been made
+- Free transfers for GW19: 1. Konsa to Elvedi has been made
+- Bank: not confirmed
 - First-half chips all used: Triple Captain GW3, Wildcard GW4, Bench Boost GW10, Free Hit GW18
 - Second set of all four covers GW20 to GW38
 
@@ -29,7 +32,6 @@ Jay makes all transfers himself.
 
 | When | Move | Only if |
 |---|---|---|
-| GW19 | Konsa to Elvedi | Elvedi has no injury flag |
 | GW19 | Gibbs-White to Odegaard | Odegaard comes through Fulham on 30 Dec unhurt |
 | GW20 | Evanilson to N.Jackson | Jackson is fit and still affordable (budget was about 7.3m) |
 | Later | Sell Tavernier | Out of form and one booking from a ban |
