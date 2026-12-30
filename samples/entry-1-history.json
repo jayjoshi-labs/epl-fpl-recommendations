@@ -1,0 +1,174 @@
+{
+ "current": [
+  {
+   "event": 1,
+   "points": 50,
+   "total_points": 50,
+   "bank": 13,
+   "value": 1012,
+   "event_transfers": 0,
+   "event_transfers_cost": 0
+  },
+  {
+   "event": 2,
+   "points": 50,
+   "total_points": 100,
+   "bank": 13,
+   "value": 1012,
+   "event_transfers": 0,
+   "event_transfers_cost": 0
+  },
+  {
+   "event": 3,
+   "points": 50,
+   "total_points": 150,
+   "bank": 13,
+   "value": 1012,
+   "event_transfers": 0,
+   "event_transfers_cost": 0
+  },
+  {
+   "event": 4,
+   "points": 50,
+   "total_points": 200,
+   "bank": 13,
+   "value": 1012,
+   "event_transfers": 0,
+   "event_transfers_cost": 0
+  },
+  {
+   "event": 5,
+   "points": 50,
+   "total_points": 250,
+   "bank": 13,
+   "value": 1012,
+   "event_transfers": 0,
+   "event_transfers_cost": 0
+  },
+  {
+   "event": 6,
+   "points": 50,
+   "total_points": 300,
+   "bank": 13,
+   "value": 1012,
+   "event_transfers": 0,
+   "event_transfers_cost": 0
+  },
+  {
+   "event": 7,
+   "points": 50,
+   "total_points": 350,
+   "bank": 13,
+   "value": 1012,
+   "event_transfers": 0,
+   "event_transfers_cost": 0
+  },
+  {
+   "event": 8,
+   "points": 50,
+   "total_points": 400,
+   "bank": 13,
+   "value": 1012,
+   "event_transfers": 0,
+   "event_transfers_cost": 0
+  },
+  {
+   "event": 9,
+   "points": 50,
+   "total_points": 450,
+   "bank": 13,
+   "value": 1012,
+   "event_transfers": 0,
+   "event_transfers_cost": 0
+  },
+  {
+   "event": 10,
+   "points": 50,
+   "total_points": 500,
+   "bank": 13,
+   "value": 1012,
+   "event_transfers": 0,
+   "event_transfers_cost": 0
+  },
+  {
+   "event": 11,
+   "points": 50,
+   "total_points": 550,
+   "bank": 13,
+   "value": 1012,
+   "event_transfers": 0,
+   "event_transfers_cost": 0
+  },
+  {
+   "event": 12,
+   "points": 50,
+   "total_points": 600,
+   "bank": 13,
+   "value": 1012,
+   "event_transfers": 0,
+   "event_transfers_cost": 0
+  },
+  {
+   "event": 13,
+   "points": 50,
+   "total_points": 650,
+   "bank": 13,
+   "value": 1012,
+   "event_transfers": 0,
+   "event_transfers_cost": 0
+  },
+  {
+   "event": 14,
+   "points": 50,
+   "total_points": 700,
+   "bank": 13,
+   "value": 1012,
+   "event_transfers": 0,
+   "event_transfers_cost": 0
+  },
+  {
+   "event": 15,
+   "points": 50,
+   "total_points": 750,
+   "bank": 13,
+   "value": 1012,
+   "event_transfers": 0,
+   "event_transfers_cost": 0
+  },
+  {
+   "event": 16,
+   "points": 50,
+   "total_points": 800,
+   "bank": 13,
+   "value": 1012,
+   "event_transfers": 0,
+   "event_transfers_cost": 0
+  },
+  {
+   "event": 17,
+   "points": 50,
+   "total_points": 850,
+   "bank": 13,
+   "value": 1012,
+   "event_transfers": 0,
+   "event_transfers_cost": 0
+  },
+  {
+   "event": 18,
+   "points": 50,
+   "total_points": 900,
+   "bank": 13,
+   "value": 1012,
+   "event_transfers": 0,
+   "event_transfers_cost": 0
+  }
+ ],
+ "past": [],
+ "chips": [
+  {
+   "name": "freehit",
+   "time": "2029-12-28T17:30:00Z",
+   "event": 18
+  }
+ ]
+}

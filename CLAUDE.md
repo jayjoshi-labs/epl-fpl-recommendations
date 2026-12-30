@@ -10,8 +10,9 @@ Read with this file:
 
 ## Status
 
-No code yet. Build it in the order below. Never log in to FPL, never store FPL credentials, and
-never build code that changes the team.
+Step 1 of the build order is done: tested on made-up samples and checked against the live feed on
+29 Dec 2026. Step 2 is next. Never log in to FPL, never store FPL credentials, and never build code
+that changes the team.
 
 ## Goal
 

@@ -1,0 +1,120 @@
+{
+ "active_chip": null,
+ "automatic_subs": [],
+ "entry_history": {
+  "event": 17,
+  "points": 50,
+  "total_points": 850,
+  "bank": 13,
+  "value": 1012,
+  "event_transfers": 0,
+  "event_transfers_cost": 0
+ },
+ "picks": [
+  {
+   "element": 1,
+   "position": 1,
+   "multiplier": 1,
+   "is_captain": false,
+   "is_vice_captain": false
+  },
+  {
+   "element": 18,
+   "position": 2,
+   "multiplier": 1,
+   "is_captain": false,
+   "is_vice_captain": false
+  },
+  {
+   "element": 34,
+   "position": 3,
+   "multiplier": 1,
+   "is_captain": false,
+   "is_vice_captain": false
+  },
+  {
+   "element": 50,
+   "position": 4,
+   "multiplier": 1,
+   "is_captain": false,
+   "is_vice_captain": false
+  },
+  {
+   "element": 68,
+   "position": 5,
+   "multiplier": 1,
+   "is_captain": false,
+   "is_vice_captain": false
+  },
+  {
+   "element": 84,
+   "position": 6,
+   "multiplier": 1,
+   "is_captain": false,
+   "is_vice_captain": false
+  },
+  {
+   "element": 100,
+   "position": 7,
+   "multiplier": 1,
+   "is_captain": false,
+   "is_vice_captain": false
+  },
+  {
+   "element": 116,
+   "position": 8,
+   "multiplier": 1,
+   "is_captain": false,
+   "is_vice_captain": false
+  },
+  {
+   "element": 133,
+   "position": 9,
+   "multiplier": 1,
+   "is_captain": false,
+   "is_vice_captain": false
+  },
+  {
+   "element": 149,
+   "position": 10,
+   "multiplier": 1,
+   "is_captain": false,
+   "is_vice_captain": true
+  },
+  {
+   "element": 165,
+   "position": 11,
+   "multiplier": 2,
+   "is_captain": true,
+   "is_vice_captain": false
+  },
+  {
+   "element": 167,
+   "position": 12,
+   "multiplier": 0,
+   "is_captain": false,
+   "is_vice_captain": false
+  },
+  {
+   "element": 186,
+   "position": 13,
+   "multiplier": 0,
+   "is_captain": false,
+   "is_vice_captain": false
+  },
+  {
+   "element": 202,
+   "position": 14,
+   "multiplier": 0,
+   "is_captain": false,
+   "is_vice_captain": false
+  },
+  {
+   "element": 222,
+   "position": 15,
+   "multiplier": 0,
+   "is_captain": false,
+   "is_vice_captain": false
+  }
+ ]
+}
