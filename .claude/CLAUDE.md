@@ -144,12 +144,13 @@ Quirks: keep the trailing slash. `now_cost` is in tenths (68 = 6.8m). `form`, `e
 
 ## Run schedule
 
-- After the last match of a gameweek: refresh, log results, draft the plan
-- Daily: injuries, bans, prices
-- 24 hours before the deadline: full projection run and draft decision
-- 2 to 3 hours before: final news check and final recommendation
+Set by Jay on 30 Dec 2026. Times come from the live deadline.
 
-In version 1 Jay starts each run himself. Work out these times from the live deadline.
+- Every night at about 10pm ET: injuries, bans, prices and any moved deadline
+- 3 hours before each deadline: final news check and final recommendation
+- 90 minutes after each deadline: read the transfers Jay made
+
+New advice still needs Jay to confirm the team within the last 6 hours. Otherwise report the news only.
 
 ## Log every gameweek
 
