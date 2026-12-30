@@ -11,8 +11,8 @@ Read with this file:
 ## Status
 
 Steps 1 to 3 of the build order are built, tested on made-up samples and checked against the live
-feed. Projections come from FPL's `ep_next` and the manual CSV only: no outside site's terms have
-been read yet, so none is automated. Step 4 is next. It must call `transfer_problems` in
+feed. Projections come from FPL's `ep_next` and the manual CSV only. No
+outside site is automated: none clearly allows it, see `docs/source-terms.md`. Step 4 is next. It must call `transfer_problems` in
 `projections.py`, and `fpl-agent check` must pass, before any transfer is recommended. Never log in
 to FPL, never store FPL credentials, and never build code that changes the team.
 

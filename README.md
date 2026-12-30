@@ -5,7 +5,7 @@ FPL and never changes the team.
 
 **Status:** steps 1 to 3 of the build order in `CLAUDE.md` are built: the read-only FPL client,
 the rules engine and projection inputs. It does not recommend anything yet. No outside projection
-site is automated, because their terms have not been read.
+site is automated: `docs/source-terms.md` says what each one allows.
 
 ## Run it
 
@@ -79,5 +79,4 @@ that runs the agent.
 
 ## Next step
 
-Read each outside site's terms, then step 4 of the build order: the weekly recommendation. Win odds,
-clean sheet odds and team goals have no input yet.
+Step 4 of the build order: the weekly recommendation. Win odds, clean sheet odds and team goals have no input yet.
