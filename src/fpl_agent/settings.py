@@ -5,6 +5,7 @@ from pathlib import Path
 
 import yaml
 
+from .projections import ProjectionLimits
 from .rules import Limits
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -19,6 +20,22 @@ def limits(path: Path = ROOT / "config.yaml") -> Limits:
         max_age_hours=max_age,
         max_free_transfers=config["transfers"]["max_saved_free_transfers"],
         always_flag=tuple(config["recommendations"]["always_flag"]),
+    )
+
+
+def projection_limits(path: Path = ROOT / "config.yaml") -> ProjectionLimits:
+    config = yaml.safe_load(path.read_text(encoding="utf-8"))
+    horizon = config["planning"]["horizon_gameweeks"]
+    sources = config["data"]["min_projection_sources"]
+    for label, value in (("horizon_gameweeks", horizon), ("min_projection_sources", sources)):
+        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+            raise ValueError(f"{label} in config.yaml must be a positive whole number")
+    return ProjectionLimits(
+        max_age_hours=limits(path).max_age_hours,
+        horizon=horizon,
+        min_sources=sources,
+        not_independent=config["projections"]["not_independent"],
+        disagreement_points=config["projections"]["disagreement_points"],
     )
 
 

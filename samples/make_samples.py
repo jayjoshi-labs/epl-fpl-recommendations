@@ -4,6 +4,7 @@ Clubs, players, prices and dates are all invented. Only the field names copy the
 GW18 is a Free Hit, GW19 is next, and the sample clock is 2 Jan 2030, 12:00 UTC.
 """
 
+import csv
 import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -138,6 +139,7 @@ def main():
                     "name": f"Gameweek {gameweek}",
                     "deadline_time": utc(deadline(gameweek)),
                     "finished": gameweek <= 18,
+                    "is_next": gameweek == 19,
                 }
                 for gameweek in range(1, GAMEWEEKS + 1)
             ],
@@ -206,6 +208,30 @@ def main():
     }
     for name, content in files.items():
         (FOLDER / f"{name}.json").write_text(json.dumps(content, indent=1) + "\n")
+    write_projections([*squad, 48])
+
+
+def write_projections(player_ids):
+    """Two made-up models. Model B has no number for the last player's final gameweek."""
+    gameweeks = range(19, 24)
+    header = ["source", "captured_at", "player"]
+    header += [name for gameweek in gameweeks for name in (f"gw{gameweek}", f"gw{gameweek}_mins")]
+    with (FOLDER / "manual_projections.csv").open("w", newline="") as file:
+        writer = csv.writer(file, lineterminator="\n")
+        writer.writerow(header)
+        for source, captured, shift in (
+            ("Model A", "2030-01-02T06:15:00-05:00", 0.0),
+            ("Model B", "2030-01-02T06:20:00-05:00", 0.4),
+        ):
+            for player_id in player_ids:
+                row = [source, captured, f"Player{player_id:03}"]
+                for gameweek in gameweeks:
+                    points = 2 + (player_id + gameweek) % 5 + shift
+                    if source == "Model B" and (player_id, gameweek) == (165, 20):
+                        points += 2
+                    missing = source == "Model B" and (player_id, gameweek) == (48, 23)
+                    row += ["", ""] if missing else [f"{points:.1f}", 80]
+                writer.writerow(row)
 
 
 if __name__ == "__main__":

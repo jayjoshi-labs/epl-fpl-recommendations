@@ -1,9 +1,11 @@
-"""Reads the two files typed by hand: the current team and the plan to check.
+"""Reads the files typed by hand: the current team, the plan to check, and projections.
 
 Mistakes here are likely, so names must match exactly one player and nothing is guessed.
 """
 
+import csv
 import re
+from datetime import datetime
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -19,6 +21,7 @@ from pydantic import (
 )
 
 from .models import SQUAD_SIZE, Bootstrap, Player
+from .projections import FPL_SOURCE, Projection
 from .rules import Plan, TeamState, Transfer, selling_price, simplify_name
 
 
@@ -109,6 +112,90 @@ def load_plan(path: Path, feed: Bootstrap) -> Plan:
         captain=find(typed.captain),
         vice_captain=find(typed.vice_captain),
     )
+
+
+def load_projections(path: Path, feed: Bootstrap) -> list[Projection]:
+    """One row per source and player. The file is optional, so a missing one is just empty."""
+    if not path.exists():
+        return []
+    with path.open(encoding="utf-8-sig", newline="") as file:
+        reader = csv.DictReader(file, strict=True)
+        columns = [name.strip().lower() for name in reader.fieldnames or []]
+        reader.fieldnames = columns
+        _check_columns(path, columns)
+        projections = []
+        seen = set()
+        try:
+            for row in reader:
+                if None in row or None in row.values():
+                    raise InputError(f"has a different number of cells, expected {len(columns)}")
+                if not any(cell.strip() for cell in row.values()):
+                    continue
+                found = _read_row(row, feed)
+                if found:
+                    key = (found[0].source.casefold(), found[0].player_id)
+                    if key in seen:
+                        raise InputError(f"repeats {row['player']!r} for {row['source']}")
+                    seen.add(key)
+                projections += found
+        except (InputError, csv.Error) as error:
+            raise InputError(f"{path.name} line {reader.line_num}: {error}") from error
+    return projections
+
+
+def _check_columns(path: Path, columns: list[str]) -> None:
+    missing = [name for name in ("source", "captured_at", "player") if name not in columns]
+    if missing:
+        raise InputError(f"{path.name} needs a column named {missing[0]}")
+    gameweeks = {name for name in columns if re.fullmatch(r"gw[1-9]\d?", name)}
+    if not gameweeks:
+        raise InputError(f"{path.name} needs at least one gameweek column, such as gw20")
+    allowed = {"source", "captured_at", "player", *gameweeks, *(f"{gw}_mins" for gw in gameweeks)}
+    for name in columns:
+        if name not in allowed or columns.count(name) > 1:
+            raise InputError(f"{path.name} has an unknown or repeated column: {name!r}")
+
+
+def _read_row(row: dict[str, str], feed: Bootstrap) -> list[Projection]:
+    source, name = row["source"].strip(), row["player"].strip()
+    if not source:
+        raise InputError("source is empty")
+    if source.casefold() == FPL_SOURCE.casefold():
+        raise InputError("FPL's own numbers are read from the feed, so do not type them")
+    try:
+        captured_at = datetime.fromisoformat(row["captured_at"].strip())
+    except ValueError:
+        captured_at = None
+    if captured_at is None or captured_at.tzinfo is None:
+        raise InputError("captured_at must look like 2026-12-31T09:00:00-05:00")
+
+    player = find_player(feed, int(name) if name.isdecimal() else name)
+    projections = []
+    for column in row:
+        if not re.fullmatch(r"gw\d+", column):
+            continue
+        points = _number(row[column], column, -10, 50)
+        minutes = _number(row.get(f"{column}_mins", ""), f"{column}_mins", 0, 270)
+        if points is not None:
+            gameweek = int(column.removeprefix("gw"))
+            projections.append(
+                Projection(source, captured_at, player.id, gameweek, points, minutes)
+            )
+        elif minutes is not None:
+            raise InputError(f"{column}_mins is filled in but {column} is empty")
+    return projections
+
+
+def _number(text: str, column: str, low: float, high: float) -> float | None:
+    if not text.strip():
+        return None
+    try:
+        value = float(text)
+    except ValueError:
+        raise InputError(f"{column} is not a number: {text!r}") from None
+    if not low <= value <= high:  # also rejects nan
+        raise InputError(f"{column} must be between {low} and {high}, got {text.strip()}")
+    return value
 
 
 def find_player(feed: Bootstrap, wanted: PlayerName) -> Player:

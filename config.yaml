@@ -12,6 +12,13 @@ data:
   refetch_fpl_every_run: true
   min_projection_sources: 2
 
+projections:
+  # Names in one group count as one source, because they are not independent
+  not_independent:
+    - [Solio, Pras]
+  # Report players where sources differ by this many points or more in one gameweek
+  disagreement_points: 1.5
+
 captain:
   tie_margin_points: 0.3     # within this, take the lower-owned player
 

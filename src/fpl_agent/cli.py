@@ -2,6 +2,7 @@
 
 fpl-agent status: show deadlines, squad and flags.
 fpl-agent check: test a plan against every rule before it is recommended.
+fpl-agent projections: combine projected points and show where they fall short.
 """
 
 import argparse
@@ -12,8 +13,9 @@ from zoneinfo import ZoneInfo
 
 from . import sample, settings
 from .client import FeedError, FplClient, check_fixtures
-from .inputs import load_plan, load_team
+from .inputs import load_plan, load_projections, load_team
 from .models import POSITIONS, Bootstrap, EntryHistory, Picks, Player, format_price
+from .projections import ProjectionLimits, combine
 from .rules import Limits, Plan, TeamState, Verdict, check_plan
 
 EASTERN = ZoneInfo("America/New_York")
@@ -25,6 +27,7 @@ def main(argv: list[str] | None = None) -> int:
     for name, text in (
         ("status", "show deadlines, squad and flags"),
         ("check", "check inputs/my_team.yaml and inputs/plan.yaml against every rule"),
+        ("projections", "combine inputs/manual_projections.csv with FPL's own numbers"),
     ):
         command = commands.add_parser(name, help=text)
         command.add_argument("--team-id", type=int, help="overrides FPL_TEAM_ID")
@@ -36,13 +39,18 @@ def main(argv: list[str] | None = None) -> int:
             print("SAMPLE DATA: made-up clubs, players and dates\n")
             client, now, folder = sample.sample_client(), sample.SAMPLE_NOW, sample.SAMPLES
             team_id, limits = sample.SAMPLE_TEAM_ID, sample.SAMPLE_LIMITS
+            projection_limits = sample.SAMPLE_PROJECTION_LIMITS
         else:
             client, now, folder = FplClient(), datetime.now(UTC), settings.ROOT / "inputs"
             team_id = args.team_id if args.team_id is not None else settings.team_id()
             limits = settings.limits()
+            projection_limits = settings.projection_limits()
         with client:
             if args.command == "status":
                 print(status_report(client, team_id, now, limits))
+                return 0
+            if args.command == "projections":
+                print(projection_report(client, now, projection_limits, folder))
                 return 0
             text, passed = check_report(client, team_id, now, limits, folder)
             print(text)
@@ -113,6 +121,80 @@ def check_report(
     lines = [f"Data as of {_eastern(bootstrap.as_of)}", ""]
     lines += _verdict_lines(feed, team, plan, verdict)
     return "\n".join(lines), verdict.ok
+
+
+def projection_report(
+    client: FplClient, now: datetime, limits: ProjectionLimits, folder: Path
+) -> str:
+    bootstrap, fixtures = client.bootstrap(), client.fixtures()
+    for fetched in (bootstrap, fixtures):
+        fetched.require_fresh(limits.max_age_hours, now)
+    feed = bootstrap.data
+    check_fixtures(feed, fixtures.data)
+    typed = load_projections(folder / "manual_projections.csv", feed)
+    combined = combine(feed, fixtures.data, typed, bootstrap.as_of, limits, now)
+
+    team_file = folder / "my_team.yaml"
+    owned = set(load_team(team_file, feed).selling_prices) if team_file.exists() else set()
+    shown = owned | {item.player_id for item in typed}
+    players = {player.id: player for player in feed.elements}
+    clubs = {team.id: team.short_name for team in feed.teams}
+
+    lines = ["Sources"]
+    lines += [f"  {name}: {_eastern(moment)}" for name, moment in combined.sources.items()]
+    if not typed:
+        lines.append("  No numbers in inputs/manual_projections.csv")
+    if not shown:
+        lines += ["", "No players to show: fill in my_team.yaml or manual_projections.csv"]
+
+    header = "".join(f"{f'GW{gameweek}':>7}" for gameweek in combined.gameweeks)
+    if shown:
+        lines += ["", f"Projected points (* means fewer than {limits.min_sources} sources)"]
+    for position in POSITIONS.values():
+        group = [player for player in shown if players[player].position == position]
+        if not group:
+            continue
+        lines.append(f"  {position:<24}{header}{'Total':>8}")
+        # Players with a gap have no total, so they go last.
+        group.sort(key=lambda player: _best_first(combined.total(player)))
+        for player_id in group:
+            weeks = combined.players[player_id]
+            short = combined.short_gameweeks(player_id)
+            cells = "".join(
+                f"{_points(week.points) + ('*' if gameweek in short else ' '):>7}"
+                for gameweek, week in weeks.items()
+            )
+            player = players[player_id]
+            name = f"{player.web_name} ({clubs[player.team]})"
+            lines.append(f"  {name:<24}{cells}{_points(combined.total(player_id)):>8}")
+
+    differ = [
+        f"  {players[player].web_name} {line}"
+        for player in sorted(shown)
+        for line in combined.disagreements(player)
+    ]
+    if differ:
+        lines += ["", f"Sources differ by {limits.disagreement_points:g} points or more", *differ]
+    short = [
+        players[player].web_name for player in sorted(shown) if combined.short_gameweeks(player)
+    ]
+    if shown:
+        lines += ["", "Ready for transfer advice"]
+        ready = len(shown) - len(short)
+        lines.append(f"  {ready} of {len(shown)} players have enough sources in every gameweek")
+        if short:
+            lines.append(f"  Not enough for a transfer: {', '.join(short)}")
+    if combined.notes:
+        lines += ["", "Notes", *(f"  {note}" for note in combined.notes)]
+    return "\n".join(lines)
+
+
+def _best_first(total: float | None) -> tuple[bool, float]:
+    return total is None, -(total or 0)
+
+
+def _points(value: float | None) -> str:
+    return "-" if value is None else f"{value:.1f}"
 
 
 def _verdict_lines(feed: Bootstrap, team: TeamState, plan: Plan, verdict: Verdict) -> list[str]:

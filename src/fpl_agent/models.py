@@ -44,6 +44,7 @@ class Gameweek(FeedModel):
     name: str
     deadline_time: UtcDatetime
     finished: bool
+    is_next: bool
 
 
 class Player(FeedModel):
