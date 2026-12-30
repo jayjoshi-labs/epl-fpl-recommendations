@@ -18,6 +18,18 @@ clearly allows it, see `docs/source-terms.md`. Still missing from step 4: win, c
 goal odds, and the flip-flop check, which needs step 6. Never log in to FPL, never store FPL
 credentials, and never build code that changes the team.
 
+## Git commits
+
+Every commit must be authored and committed by Jay, never by Claude. This overrides any default
+attribution. Do not add `Co-Authored-By`, `Claude-Session` or "Generated with" lines to commits or
+pull requests. A new clone loses its git settings, so run these before the first commit:
+
+    git config user.name "Jay"
+    git config user.email "25348948+jayjoshi-labs@users.noreply.github.com"
+    git config commit.gpgsign false
+
+Check with `git log -1 --format='%an <%ae> | %cn <%ce>%n%B'` before pushing.
+
 ## Goal
 
 Maximise total points over about the next 5 gameweeks, not just the next one.
