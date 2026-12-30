@@ -9,71 +9,154 @@ from html import escape
 from zoneinfo import ZoneInfo
 
 from .advice import Advice, Adviser
-from .models import POSITIONS, Player, format_price
+from .models import POSITIONS, format_price
 from .rules import Transfer
-from .shirts import BOOKING, fitness, shirt
+from .scene import PITCH, STADIUM
+from .shirts import BOOKING, CLUBS, DEFS, GLOVE, UNKNOWN, fitness, shirt
 
 EASTERN = ZoneInfo("America/New_York")
 
 STYLE = """
-:root{--bg:#eef2f0;--card:#fff;--ink:#14231c;--soft:#52645b;--line:#d3ddd8;--pitch:#1d6b45;
---pitch2:#1a6240;--mark:#ffffff59;--key:#c8321f;--e2:#cfe9d9;--e3:#e4e8e6;--e4:#f7d6cc;--e5:#e9a596}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1714;--card:#18231e;--ink:#e8efeb;--soft:#a0b1a8;
---line:#2c3a33;--pitch:#174f35;--pitch2:#154830;--mark:#ffffff38;--key:#ff8a73;--e2:#1f4a34;
---e3:#2a3630;--e4:#5a3128;--e5:#7c3426}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5;
-font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main,header,footer{max-width:1040px;margin:auto;padding:0 20px}
-header{padding-top:28px}
-.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-weight:600}
-.top span:last-child{color:var(--soft);font-weight:400}
-h1{font-size:clamp(2rem,6vw,3.5rem);line-height:1.08;letter-spacing:-.025em;margin:32px 0 12px;
-text-wrap:balance}
-.lead{font-size:1.125rem;max-width:62ch;margin:0 0 8px}
-.soft{color:var(--soft)}
-.old{display:none;border:2px solid var(--key);border-radius:8px;padding:10px 14px;margin-top:20px}
-.facts{display:flex;flex-wrap:wrap;gap:12px 40px;margin:24px 0 36px;padding:0}
-.facts div{min-width:110px}.facts dt{color:var(--soft);font-size:.875rem}
-.facts dd{margin:0;font-weight:650;font-size:1.125rem}
-h2{font-size:1.375rem;letter-spacing:-.01em;margin:44px 0 12px}
-.pitch{border-radius:14px;padding:22px 10px;color:#fff;border:2px solid var(--mark);
-background:repeating-linear-gradient(var(--pitch) 0 70px,var(--pitch2) 70px 140px)}
-.row{display:flex;justify-content:center;gap:6px;margin-bottom:16px}
-.p{flex:0 1 132px;min-width:0;text-align:center}
-.shirt{display:inline-block;width:62px;position:relative}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;
+src:url(fonts/barlow-condensed-latin-ext-800-normal.woff2) format("woff2");
+unicode-range:U+100-2BA,U+1E00-1E9F,U+1EF2-1EFF}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;
+src:url(fonts/barlow-condensed-latin-800-normal.woff2) format("woff2");
+unicode-range:U+0-FF,U+131,U+152-153,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;
+src:url(fonts/barlow-latin-ext-400-normal.woff2) format("woff2");
+unicode-range:U+100-2BA,U+1E00-1E9F,U+1EF2-1EFF}
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;
+src:url(fonts/barlow-latin-400-normal.woff2) format("woff2");
+unicode-range:U+0-FF,U+131,U+152-153,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;
+src:url(fonts/barlow-latin-ext-600-normal.woff2) format("woff2");
+unicode-range:U+100-2BA,U+1E00-1E9F,U+1EF2-1EFF}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;
+src:url(fonts/barlow-latin-600-normal.woff2) format("woff2");
+unicode-range:U+0-FF,U+131,U+152-153,U+2000-206F,U+20AC,U+2122}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;color-scheme:light;background:#fff;color:#10212b;line-height:1.5;overflow-x:clip;
+font:400 1.0625rem/1.5 Barlow,system-ui,sans-serif}
+h1,h2,h3,.big{font-family:"Barlow Condensed","Arial Narrow",Impact,sans-serif;font-weight:800;
+line-height:1;margin:0;text-wrap:balance}
+b{font-weight:600}
+nav{position:sticky;top:0;z-index:5;background:#07263d;color:#fff;display:flex;gap:22px;
+align-items:center;padding:0 max(4vw,16px);overflow-x:auto}
+nav b{flex:1 0 auto;padding:14px 0}nav a{color:#fff;text-decoration:none;padding:14px 0;flex:none}
+nav a:hover{color:#ffd23f}
+.hero{position:relative;min-height:min(calc(100svh - 54px),860px);background:#07263d;color:#fff;
+text-align:center;padding:clamp(32px,7vh,76px) 16px 330px}
+.scene{position:absolute;inset:0;width:100%;height:100%}
+.hero>div{position:relative}
+.hero h1{font-size:clamp(3.2rem,10vw,7rem);max-width:12ch;margin:auto}
+.hero p{max-width:44ch;margin:14px auto 0;font-size:1.1875rem;text-wrap:balance}
+.clock{display:flex;justify-content:center;gap:10px;margin-top:22px}
+.clock span{background:#07263dd9;border-radius:12px;padding:8px 6px;width:76px;font-size:.875rem}
+.clock b{display:block;font:800 2.25rem/1 "Barlow Condensed",Impact,sans-serif}
+.hero .due{background:#07263dd9;border-radius:12px;padding:6px 16px;width:fit-content}
+.clock:empty{display:none}
+.old{display:none;background:#e8432e;border-radius:12px;padding:10px 16px;width:fit-content}
+.captain{position:relative;text-align:center;padding:0 16px 56px}
+.disc{width:210px;height:210px;margin:-120px auto 20px;border-radius:50%;border:8px solid #fff;
+display:grid;place-items:center;position:relative;box-shadow:0 14px 34px #07263d55;
+background:linear-gradient(#ffd23f,#ff8a3d)}
+.disc .kit{width:124px}
+.captain h2{font-size:clamp(2.4rem,6vw,3.75rem)}
+.captain p{max-width:56ch;margin:12px auto 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;
+max-width:980px;margin:32px auto 0}
+.tiles div{border-radius:18px;padding:20px 12px;color:#fff;background:#0f5472}
+.tiles div:nth-child(2){background:#c9371f}.tiles div:nth-child(3){background:#14783a}
+.tiles div:nth-child(4){background:#ffd23f;color:#10212b}
+.tiles .big{font-size:2.6rem;display:block}
+section{padding:clamp(48px,7vw,84px) max(4vw,16px)}
+section>*{max-width:1080px;margin-inline:auto}
+section h2{font-size:clamp(2.2rem,5vw,3.4rem);margin-bottom:8px}
+.team{position:relative;color:#fff;overflow:hidden;
+background:repeating-linear-gradient(#23984d 0 96px,#1d8a44 96px 192px)}
+.team>*{position:relative}.team>.lines{position:absolute;inset:210px 0 auto;height:760px;width:100%;
+max-width:none}
+.row{display:flex;justify-content:center;gap:8px;margin-bottom:22px}
+.pitch{padding-top:44px}
+.p{flex:0 1 158px;text-align:center;background:none;border:0;color:inherit;font:inherit;
+padding:4px 0;cursor:pointer;border-radius:14px}
+.shirt{display:inline-block;width:86px;position:relative;transition:transform .2s;
+filter:drop-shadow(0 6px 5px #0004)}
+.p:hover .shirt{transform:translateY(-8px) rotate(-3deg)}
+.p:focus-visible,nav a:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 .kit{display:block;width:100%;height:auto}
-.tag{position:absolute;left:-4px;top:-2px;width:20px;height:20px}.tag+.tag{top:20px}
-.mini{display:inline-block;width:24px;vertical-align:middle;margin-right:8px}
-.arm{position:absolute;right:-4px;top:-3px;background:#14231c;color:#fff;border-radius:50%;
-width:22px;height:22px;display:grid;place-items:center;font-size:.75rem}
-.p b{display:block;font-size:clamp(.66rem,2.6vw,.95rem);line-height:1.2;margin-top:6px;
-overflow-wrap:anywhere}
-.p small{display:block;font-size:.8125rem}
-.bench{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;
-padding:14px 10px;margin-top:10px;justify-content:center}
-.key{display:flex;flex-wrap:wrap;gap:4px 20px}.key .tag{position:static;vertical-align:-4px}
-.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th,td{padding:9px 12px;text-align:left;border-top:1px solid var(--line);white-space:nowrap}
-thead th{border-top:0;color:var(--soft);font-weight:500;font-size:.875rem}
-.watch{list-style:none;padding:0}.watch li{background:var(--card);border:1px solid var(--line);
-border-radius:12px;padding:12px 16px;margin-bottom:8px}
-.f{border-radius:6px;padding:2px 8px;display:inline-block;font-size:.875rem;margin:1px 0}
-.d1,.d2{background:var(--e2)}.d3{background:var(--e3)}.d4{background:var(--e4)}
-.d5{background:var(--e5)}
-ul{padding-left:20px;margin:8px 0}
-@media(max-width:600px){.wide{display:none}.shirt{width:52px}.mini{width:20px;margin-right:5px}
-.pitch,.bench{padding-left:4px;padding-right:4px}
-.row,.bench{gap:2px}th,td{padding:8px 6px}td:first-child .soft{display:block}
-.f{padding:2px 5px;font-size:.8125rem}}
-footer{color:var(--soft);font-size:.875rem;padding-top:36px;padding-bottom:44px}
-a{color:inherit}
+.tag{position:absolute;left:-7px;top:-3px;width:26px;height:26px}.tag+.tag{top:25px}
+.arm{position:absolute;right:-7px;top:-5px;background:#ffd23f;color:#10212b;border-radius:50%;
+width:30px;height:30px;display:grid;place-items:center;font-weight:600}
+.p strong{display:block;font:800 clamp(1rem,3.4vw,1.45rem)/1.05 "Barlow Condensed",Impact,
+sans-serif;margin-top:6px}
+.p small{display:block;font-size:.9375rem;line-height:1.3}
+.bench{display:flex;justify-content:center;gap:8px;background:#0b4a26;border-radius:22px;
+padding:18px 8px;margin-top:8px}
+.bench .shirt{width:66px}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:center;margin-top:18px}
+.key .tag{position:static;width:22px;height:22px;vertical-align:-5px}
+.notes{list-style:none;padding:0;text-align:center;font-weight:600}
+.card{border:0;border-radius:22px;padding:24px;width:min(400px,92vw);color:#10212b;
+box-shadow:0 20px 60px #0008;text-align:left}
+.team>.card{position:fixed;inset:0;margin:auto;height:fit-content;max-height:90vh;overflow:auto}
+.card::backdrop{background:#07263dbf}
+.card h3{font-size:2.3rem}.card p{margin:6px 0 14px}
+.card dl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
+.card dt{font-size:.9375rem;color:#48606e}.card dd{margin:0;font-weight:600;font-size:1.25rem}
+.card button{margin-top:18px;min-height:44px;width:100%;border:0;border-radius:12px;font:inherit;
+font-weight:600;background:#07263d;color:#fff;cursor:pointer}
+.points{background:#07263d;color:#fff}
+.bar{display:grid;grid-template-columns:34px minmax(96px,150px) 1fr;gap:12px;align-items:center;
+margin-top:10px}
+.bar i{display:block;height:30px;border-radius:0 8px 8px 0;border:1px solid #fff8;position:relative}
+.bar div{display:flex;align-items:center;gap:10px;font-weight:600}
+.bar .x2{border-style:dashed;margin-left:-10px;opacity:.6}
+.moves{background:#ff9a4d}
+.watch{list-style:none;padding:0;display:grid;gap:18px;margin-top:22px;
+grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.watch li{background:#fff;border-radius:22px;padding:22px;box-shadow:0 10px 24px #8a3d0a40}
+.swap{display:flex;align-items:center;justify-content:center;gap:14px;text-align:center}
+.swap div{flex:1}.swap .kit{width:86px;margin:auto}.swap svg.go{width:44px;flex:none}
+.swap strong{font:800 1.45rem/1 "Barlow Condensed",Impact,sans-serif}
+.watch .big{font-size:2.6rem;color:#14783a}.watch .down{color:#c9371f}
+.watch p{margin:12px 0 0}.now{border-top:2px solid #ffd9bd;padding-top:12px}
+table{border-collapse:collapse;width:100%;margin-top:18px}
+th{text-align:left;font-weight:600;padding:8px 6px}
+td{padding:7px 6px;border-top:1px solid #d9e1e5}
+.mini{display:inline-block;width:32px;vertical-align:middle;margin-right:10px}
+.f{border-radius:10px;padding:6px 8px;display:block;text-align:center;font-weight:600;
+font-size:.9375rem;white-space:nowrap}.f+.f{margin-top:4px}
+.d1,.d2{background:#45c074}.d3{background:#e6ebee}.d4{background:#ffae7a}
+.d5{background:#c9371f;color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.keepers{background:#ffd23f}.keepers .bar i{background:#07263d;border:0}
+.keepers .other i{background:#07263d66}
+footer{background:#07263d;color:#fff;padding:32px max(4vw,16px) 44px;font-size:.9375rem}
+footer p{max-width:70ch;margin:auto;text-align:center}
+@keyframes drop{from{transform:translateY(-26px)}}
+.pitch .shirt{animation:drop .5s cubic-bezier(.3,1.6,.5,1)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}
+html{scroll-behavior:auto}}
+@media(max-width:640px){.hero{padding-bottom:300px}.shirt{width:58px}.bench .shirt{width:52px}
+.row,.bench{gap:2px}.p small{font-size:.8125rem}.tag{width:21px;height:21px;left:-5px}
+.tag+.tag{top:20px}.arm{width:24px;height:24px;font-size:.875rem}.clock span{width:68px}
+.tiles{grid-template-columns:1fr 1fr}
+table,tbody,thead{display:block}tr{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;
+padding:8px 0;border-top:1px solid #d9e1e5}td,th{border:0;padding:0}td:first-child{grid-column:1/-1}
+th:first-child{display:none}thead tr{border:0;text-align:center}th{text-align:center}
+.f{padding:6px 2px;font-size:.8125rem}}
 """
 
 SCRIPT = """
-const end=new Date(document.body.dataset.deadline);
-if(new Date()>end)document.querySelector('.old').style.display='block';
+{const end=new Date(document.body.dataset.deadline),box=document.querySelector('.clock');
+const tick=()=>{const left=end-new Date();
+if(left<=0){document.querySelector('.old').style.display='block';box.textContent='';return}
+const m=Math.floor(left/60000);
+box.innerHTML=[[Math.floor(m/1440),'days'],[Math.floor(m/60)%24,'hours'],[m%60,'minutes']]
+.map(([n,t])=>`<span><b>${n}</b>${t}</span>`).join('');setTimeout(tick,15000)};tick()}
 """
 
 
@@ -98,12 +181,12 @@ def render(adviser: Adviser, advice: Advice, data_time: datetime, sample: bool =
     plan, verdict, players = advice.plan, advice.verdict, adviser.players
     gameweek = advice.gameweek
     clubs = {team.id: team.short_name for team in adviser.feed.teams}
-    label = "Sample page with made-up players" if sample else "My FPL team"
+    label = "Sample page, made-up players" if sample else "My FPL team"
     bank = verdict.bank_after if verdict.bank_after is not None else adviser.team.bank
-
-    def fixture_text(player_id: int) -> str:
-        found = adviser.matches(player_id, gameweek)
-        return ", ".join(adviser.opponent(players[player_id], match) for match in found) or "blank"
+    captain = players[plan.captain]
+    scores = {item: adviser.points(item, gameweek) for item in [*plan.starting, *plan.bench]}
+    total = sum(scores[item] for item in plan.starting) + scores[plan.captain]
+    title = moves_text(adviser, plan.transfers) if plan.transfers else f"Hold in GW{gameweek}"
 
     def token(player_id: int) -> str:
         player = players[player_id]
@@ -112,14 +195,16 @@ def render(adviser: Adviser, advice: Advice, data_time: datetime, sample: bool =
             arm = '<span class="arm" title="Captain">C</span>'
         elif player_id == plan.vice_captain:
             arm = '<span class="arm" title="Vice-captain">V</span>'
-        tags = BOOKING if player_id in advice.near_ban else ""
-        if player.is_flagged:
-            tags += fitness(player.flag_text)
-        kit = shirt(clubs[player.team], player.position == "GK")
+        tags = GLOVE if player.position == "GK" else ""
+        tags += BOOKING if player_id in advice.near_ban else ""
+        tags += fitness(player.flag_text) if player.is_flagged else ""
         return (
-            f'<div class="p"><span class="shirt">{kit}{tags}{arm}</span>'
-            f"<b>{escape(player.web_name)}</b><small>{escape(fixture_text(player_id))}</small>"
-            f"<small>{adviser.points(player_id, gameweek):.1f} pts</small></div>"
+            f'<button class="p" popovertarget="p{player_id}">'
+            f'<span class="shirt">{shirt(clubs[player.team])}{tags}{arm}</span>'
+            f"<strong>{escape(player.web_name)}</strong>"
+            f"<small>{escape(clubs[player.team])} v "
+            f"{escape(_fixture_text(adviser, player_id, gameweek))}</small>"
+            f"<small>{scores[player_id]:.1f} pts</small></button>"
         )
 
     rows = "".join(
@@ -128,54 +213,66 @@ def render(adviser: Adviser, advice: Advice, data_time: datetime, sample: bool =
         + "</div>"
         for position in POSITIONS.values()
     )
-    facts = [
-        ("Deadline", eastern(advice.deadline)),
-        ("Captain", players[plan.captain].web_name),
-        ("Vice-captain", players[plan.vice_captain].web_name),
-        ("Free transfers used", f"{verdict.free_transfers_used} of {adviser.team.free_transfers}"),
-        ("Points cost", str(verdict.points_cost)),
-        ("Bank after", format_price(bank)),
+    tiles = [
+        (f"{total:.0f}", "projected points, captain doubled"),
+        (f"{verdict.free_transfers_used} of {adviser.team.free_transfers}", "free transfers used"),
+        (format_price(bank), "left in the bank"),
+        (str(verdict.points_cost), "points spent on hits"),
     ]
-    if advice.gain is not None:
-        facts.append(("Projected gain", f"{advice.gain:.1f} pts"))
+    if advice.gain:
+        tiles[3] = (f"+{advice.gain:.1f}", "points gained over holding")
 
     parts = [
-        f"<header><div class='top'><span>{label}</span>"
-        f"<span>Data from {eastern(data_time)}</span></div>",
-        '<p class="old">This deadline has passed, so the advice below is out of date.</p>',
-        f"<h1>{escape(headline(adviser, advice))}</h1>",
-        *(f'<p class="lead">{escape(reason)}.</p>' for reason in advice.reasons),
-        *(f'<p class="lead">Wait until {escape(text)} has finished.</p>' for text in advice.waits),
-        f'<p class="soft">Main risk: {escape(advice.risk)}.</p>',
-        '<dl class="facts">'
-        + "".join(f"<div><dt>{name}</dt><dd>{escape(text)}</dd></div>" for name, text in facts)
-        + "</dl></header><main>",
-        f"<h2>Lineup for GW{gameweek}</h2>",
-        f'<div class="pitch">{rows}</div>',
-        '<div class="bench">' + "".join(token(i) for i in plan.bench) + "</div>",
-        '<p class="soft">Bench in substitution order, after the keeper. '
-        "Points are projections, before the captain is doubled.</p>",
-        f'<p class="soft key"><span>{BOOKING} One yellow card from a ban</span>'
+        f"{DEFS}<nav><b>{label}</b>"
+        + "".join(
+            f'<a href="#{name.lower()}">{name}</a>'
+            for name in ("Team", "Points", "Moves", "Fixtures", "Keepers")
+            if name != "Moves" or advice.watch
+        )
+        + "</nav>",
+        f'<header class="hero">{STADIUM}<div>'
+        '<p class="old">This deadline has passed, so this advice is out of date.</p>'
+        f"<h1>{escape(title)}</h1>",
+        *(f"<p>{escape(reason)}.</p>" for reason in advice.reasons),
+        *(f"<p>Wait until {escape(text)} has finished.</p>" for text in advice.waits),
+        f'<div class="clock"></div><p class="due">Deadline {eastern(advice.deadline)}</p>'
+        "</div></header>",
+        f'<div class="captain"><div class="disc">{shirt(clubs[captain.team])}</div>'
+        f"<h2>{escape(captain.web_name)} is captain</h2>"
+        f"<p>{escape(_fixture_text(adviser, plan.captain, gameweek))}, projected for "
+        f"{scores[plan.captain]:.1f} points before doubling. "
+        f"{escape(players[plan.vice_captain].web_name)} is vice-captain.</p>"
+        f"<p>Main risk: {escape(advice.risk[:1].lower() + advice.risk[1:])}.</p>"
+        '<div class="tiles">'
+        + "".join(f'<div><span class="big">{big}</span>{text}</div>' for big, text in tiles)
+        + "</div></div><main>",
+        f'<section class="team" id="team">{PITCH}<h2>The team for GW{gameweek}</h2>'
+        "<p>Tap a player for price, form and the next five matches.</p>"
+        f'<div class="pitch">{rows}</div>'
+        '<div class="bench">' + "".join(token(i) for i in plan.bench) + "</div>"
+        '<p class="key"><span>Bench in substitution order, after the keeper</span>'
+        f"<span>{GLOVE} Goalkeeper</span><span>{BOOKING} One yellow card from a ban</span>"
         f"<span>{fitness('Fitness doubt')} Fitness or availability doubt</span></p>",
     ]
     alerts = [*verdict.problems, *verdict.flags, *verdict.notes]
     if alerts:
         items = "".join(f"<li>{escape(text)}</li>" for text in alerts)
-        parts.append(f"<h2>Worth knowing</h2><ul>{items}</ul>")
+        parts.append(f'<ul class="notes">{items}</ul>')
     if advice.hit_option:
         hit, net = advice.hit_option
         parts.append(
-            f"<h2>Option with a points hit</h2><p>{escape(moves_text(adviser, hit.transfers))}. "
+            f"<p>Option with a points hit: {escape(moves_text(adviser, hit.transfers))}. "
             f"Projected gain {net:.1f} points after the hit.</p>"
         )
+    parts += [_card(adviser, item, clubs) for item in scores]
+    parts.append("</section>" + _points_chart(adviser, advice, clubs, scores))
     if advice.watch:
-        parts.append("<h2>Moves being watched</h2>" + _watch_list(adviser, advice))
-    parts.append("<h2>Next fixtures</h2>" + _fixture_table(adviser, advice, clubs))
-    parts.append(f"<h2>Keepers compared, GW{gameweek}</h2>" + _keeper_table(adviser, advice, clubs))
+        parts.append(_watch_list(adviser, advice, clubs))
+    parts += [_fixture_table(adviser, advice, clubs), _keeper_chart(adviser, advice, clubs)]
     parts.append(
-        "</main><footer><p>Unofficial and not connected to the Premier League or Fantasy Premier "
-        "League. Prices, fixtures and player status come from the public FPL feed. "
-        "Projections are estimates, not promises.</p></footer>"
+        f"</main><footer><p>Data from {eastern(data_time)}. Unofficial and not connected to the "
+        "Premier League or Fantasy Premier League. Prices, fixtures and player status come from "
+        "the public FPL feed. Projections are estimates, not promises.</p></footer>"
     )
     return (
         '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">'
@@ -188,84 +285,149 @@ def render(adviser: Adviser, advice: Advice, data_time: datetime, sample: bool =
     )
 
 
-def _table(head: list[str], rows: list[str]) -> str:
-    titles = "".join(
-        f'<th scope="col"{" class=wide" if title == "Pos" else ""}>{title}</th>' for title in head
-    )
+def _fixture_text(adviser: Adviser, player_id: int, gameweek: int) -> str:
+    player = adviser.players[player_id]
+    found = adviser.matches(player_id, gameweek)
+    return ", ".join(adviser.opponent(player, match) for match in found) or "No match"
+
+
+def _chips(adviser: Adviser, player_id: int, week: int) -> str:
+    player = adviser.players[player_id]
     return (
-        f'<div class="scroll"><table><thead><tr>{titles}</tr></thead>'
-        f"<tbody>{''.join(rows)}</tbody></table></div>"
+        "".join(
+            f'<span class="f d{_difficulty(player.team, match)}">'
+            f"{escape(adviser.opponent(player, match))}</span>"
+            for match in adviser.matches(player_id, week)
+        )
+        or '<span class="f">none</span>'
     )
 
 
-def _watch_list(adviser: Adviser, advice: Advice) -> str:
+def _card(adviser: Adviser, player_id: int, clubs: dict[int, str]) -> str:
+    """The panel that opens when a player is tapped. It needs no script."""
+    player = adviser.players[player_id]
+    facts = [
+        ("Price", format_price(player.now_cost)),
+        ("Form", f"{player.form:.1f}"),
+        ("Owned by", f"{player.selected_by_percent:.1f}%"),
+        ("Minutes", f"{player.minutes:,}"),
+        ("Yellow cards", str(player.yellow_cards)),
+        ("Expected goals", f"{player.expected_goals:.1f}"),
+    ]
+    details = "".join(f"<div><dt>{name}</dt><dd>{value}</dd></div>" for name, value in facts)
+    weeks = "".join(
+        f"<div><dt>GW{week}</dt><dd>{_chips(adviser, player_id, week)}</dd></div>"
+        for week in adviser.projections.gameweeks
+    )
+    status = player.flag_text or "Available, no injury or ban flag"
+    return (
+        f'<div class="card" popover id="p{player_id}"><h3>{escape(player.web_name)}</h3>'
+        f"<p>{escape(clubs[player.team])}, {player.position}. {escape(status)}.</p>"
+        f"<dl>{details}</dl><dl>{weeks}</dl>"
+        f'<button popovertarget="p{player_id}" popovertargetaction="hide">Close</button></div>'
+    )
+
+
+def _points_chart(
+    adviser: Adviser, advice: Advice, clubs: dict[int, str], scores: dict[int, float]
+) -> str:
+    plan = advice.plan
+    ranked = sorted(plan.starting, key=lambda item: -scores[item] * (1 + (item == plan.captain)))
+    longest = max(1.0, *(scores[item] * (1 + (item == plan.captain)) for item in ranked))
+    bars = ""
+    for player_id in ranked:
+        player, points = adviser.players[player_id], scores[player_id]
+        colour = CLUBS.get(clubs[player.team], UNKNOWN)[0]
+        bar = f'<i style="width:{84 * points / longest:.1f}%;background:{colour}"></i>'
+        text = f"{points:.1f}"
+        if player_id == plan.captain:
+            bar += bar.replace("<i ", '<i class="x2" ')
+            text = f"{points * 2:.1f}"
+        bars += (
+            f'<div class="bar">{shirt(clubs[player.team])}'
+            f"<span>{escape(player.web_name)}</span><div>{bar}{text}</div></div>"
+        )
+    return (
+        '<section class="points" id="points"><h2>Where the points should come from</h2>'
+        f"<p>Projected points for GW{advice.gameweek}. The captain counts twice.</p>"
+        f"{bars}</section>"
+    )
+
+
+def _watch_list(adviser: Adviser, advice: Advice, clubs: dict[int, str]) -> str:
     rows = []
+    arrow = (
+        '<svg class="go" viewBox="0 0 44 30" role="img"><title>to</title><path d="M2 15h36M26 3l13 '
+        '12-13 12" fill="none" stroke="#10212b" stroke-width="5"/></svg>'
+    )
+
+    def side(player_id: int) -> str:
+        player = adviser.players[player_id]
+        return f"<div>{shirt(clubs[player.team])}<strong>{escape(player.web_name)}</strong></div>"
+
     for item in advice.watch:
-        move = moves_text(adviser, [Transfer(item.move.out, item.move.into)])
         status = [*item.problems, *(f"Wait for {text}" for text in item.waits)]
         change = ""
         if item.next_points_change is not None:
+            down = " down" if item.next_points_change < 0 else ""
             change = (
-                f" Projected GW{advice.gameweek} change: {item.next_points_change:+.1f} points."
+                f'<p><span class="big{down}">{item.next_points_change:+.1f}</span> '
+                f"projected points in GW{advice.gameweek}</p>"
             )
         rows.append(
-            f"<li><b>{escape(move)}</b>, {escape(item.move.when)}. "
-            f"Only if {escape(item.move.only_if)}.{change}"
-            f'<br><span class="soft">{escape(". ".join(status) or "Possible now")}.</span></li>'
+            f'<li><div class="swap">{side(item.move.out)}{arrow}{side(item.move.into)}</div>'
+            f"{change}<p><b>{escape(item.move.when)}</b>, only if {escape(item.move.only_if)}.</p>"
+            f'<p class="now">{escape(". ".join(status) or "Possible now")}.</p></li>'
         )
-    return f'<p class="soft">Ideas, not recommendations.</p><ul class="watch">{"".join(rows)}</ul>'
+    return (
+        '<section class="moves" id="moves"><h2>Moves being watched</h2>'
+        f'<p>Ideas, not recommendations.</p><ul class="watch">{"".join(rows)}</ul></section>'
+    )
 
 
 def _fixture_table(adviser: Adviser, advice: Advice, clubs: dict[int, str]) -> str:
     weeks = adviser.projections.gameweeks
-    ids = [*advice.plan.starting, *advice.plan.bench]
     order = list(POSITIONS.values())
-    ids.sort(key=lambda item: order.index(adviser.players[item].position))
-    rows = []
-    for player_id in ids:
-        player = adviser.players[player_id]
-        cells = ""
-        for week in weeks:
-            chips = "<br>".join(
-                f'<span class="f d{_difficulty(player.team, match)}">'
-                f"{escape(adviser.opponent(player, match))}</span>"
-                for match in adviser.matches(player_id, week)
-            )
-            cells += f"<td>{chips or 'blank'}</td>"
-        rows.append(
-            f"<tr><td>{_mini(player, clubs)}<b>{escape(player.web_name)}</b> "
-            f'<span class="soft">{escape(clubs[player.team])}</span></td>'
-            f'<td class="wide">{player.position}</td>'
-            f'<td class="wide">{format_price(player.now_cost)}</td>{cells}</tr>'
-        )
-    head = ["Player", "Pos", "Price", *(f"GW{week}" for week in weeks)]
-    table = _table(head, rows).replace(
-        '<th scope="col">Price', '<th scope="col" class="wide">Price'
+    ids = sorted(
+        [*advice.plan.starting, *advice.plan.bench],
+        key=lambda item: order.index(adviser.players[item].position),
     )
-    return table + (
-        '<p class="soft">Colours show FPL\'s difficulty rating: '
-        '<span class="f d2">easier</span> <span class="f d3">average</span> '
-        '<span class="f d4">harder</span> <span class="f d5">hardest</span></p>'
+    rows = "".join(
+        f'<tr><td><span class="mini">{shirt(clubs[adviser.players[i].team])}</span>'
+        f"<b>{escape(adviser.players[i].web_name)}</b></td>"
+        + "".join(f"<td>{_chips(adviser, i, week)}</td>" for week in weeks)
+        + "</tr>"
+        for i in ids
     )
-
-
-def _mini(player: Player, clubs: dict[int, str]) -> str:
-    kit = shirt(clubs[player.team], player.position == "GK", label=False)
-    return f'<span class="mini">{kit}</span>'
+    head = "".join(
+        f'<th scope="col">{name}</th>' for name in ["Player", *(f"GW{w}" for w in weeks)]
+    )
+    return (
+        f'<section id="fixtures"><h2>The next {len(weeks)} matches</h2><div class="legend">'
+        '<span>FPL difficulty:</span><span class="f d2">easier</span><span class="f d3">average'
+        '</span><span class="f d4">harder</span><span class="f d5">hardest</span></div>'
+        f"<table><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></section>"
+    )
 
 
 def _difficulty(team: int, match) -> int:
     return match.team_h_difficulty if match.team_h == team else match.team_a_difficulty
 
 
-def _keeper_table(adviser: Adviser, advice: Advice, clubs: dict[int, str]) -> str:
+def _keeper_chart(adviser: Adviser, advice: Advice, clubs: dict[int, str]) -> str:
     owned = {*advice.plan.starting, *advice.plan.bench}
-    rows = [
-        f"<tr><td>{_mini(adviser.players[i], clubs)}<b>{escape(adviser.players[i].web_name)}</b> "
-        f'<span class="soft">{escape(clubs[adviser.players[i].team])}</span></td>'
-        f"<td>{format_price(adviser.players[i].now_cost)}</td>"
-        f"<td>{adviser.points(i, advice.gameweek):.1f}</td>"
-        f"<td>{'Yes' if i in owned else ''}</td></tr>"
+    points = {item: adviser.points(item, advice.gameweek) for item in advice.keepers}
+    longest = max(1.0, *points.values())
+    bars = "".join(
+        f'<div class="bar{"" if i in owned else " other"}">'
+        f"{shirt(clubs[adviser.players[i].team])}"
+        f"<span>{escape(adviser.players[i].web_name)}</span>"
+        f'<div><i style="width:{60 * points[i] / longest:.1f}%"></i>{points[i]:.1f}'
+        f"{', in my team' if i in owned else ''}</div></div>"
         for i in advice.keepers
-    ]
-    return _table(["Keeper", "Price", "Projected points", "In my team"], rows)
+    )
+    return (
+        '<section class="keepers" id="keepers"><h2>Keepers compared</h2>'
+        f"<p>The best projections for GW{advice.gameweek}, next to the two I own.</p>"
+        f"{bars}</section>"
+    )

@@ -185,7 +185,10 @@ class Adviser:
         elif short:
             weeks = self.projections.gameweeks
             advice.reasons.append(
-                f"{'All' if len(short) == len(self.owned) else len(short)} of the "
+                f"Not enough projections yet. Every player needs {self.projections.min_sources} "
+                f"sources for GW{weeks[0]} to GW{weeks[-1]} before moves can be compared"
+                if len(short) == len(self.owned)
+                else f"{len(short)} of the "
                 f"{len(self.owned)} players have fewer than {self.projections.min_sources} "
                 f"projection sources for GW{weeks[0]} to GW{weeks[-1]}, so moves cannot be compared"
             )

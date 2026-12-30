@@ -1,4 +1,5 @@
 import json
+import re
 from dataclasses import replace
 from datetime import timedelta
 
@@ -267,8 +268,25 @@ def test_page_draws_shirts_and_icons_with_no_outside_images():
     assert lineup.count('class="kit"') == 15
     assert lineup.count("One yellow card from a ban") == 1
     assert "Knock &lt;b&gt;" in lineup
-    for outside in ("<img", "url(", "http"):
+    for outside in ("<img", "http", "//"):
         assert outside not in page
+    fonts = set(re.findall(r"url\(([^)]*)\)", page)) - {
+        "#glow",
+        "#torso",
+        "#sky",
+        "#beam",
+        "#grass",
+        "#crowd",
+    }
+    assert fonts
+    assert all((settings.ROOT / "docs" / font).is_file() for font in fonts)
+
+
+def test_keepers_wear_their_club_shirt_with_a_glove():
+    subject = adviser(players={1: {"team": 1}})
+    page = site.render(subject, subject.recommend(), NOW)
+    lineup = page[page.index('<div class="pitch">') : page.index("Bench in substitution")]
+    assert lineup.count("<title>Goalkeeper</title>") == 2
 
 
 def test_every_club_in_the_league_has_colours():
@@ -288,5 +306,5 @@ def test_sample_page(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     assert cli.main(["recommend", "--sample", "--publish"]) == 0
     page = (tmp_path / "sample-page.html").read_text()
-    assert "Sample page with made-up players" in page
+    assert "Sample page, made-up players" in page
     assert "Player050 to Player063" in page
