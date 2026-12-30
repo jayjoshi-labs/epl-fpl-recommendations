@@ -10,9 +10,9 @@ Read with this file:
 
 ## Status
 
-Step 1 of the build order is done: tested on made-up samples and checked against the live feed on
-29 Dec 2026. Step 2 is next. Never log in to FPL, never store FPL credentials, and never build code
-that changes the team.
+Steps 1 and 2 of the build order are done, tested on made-up samples and checked against the live
+feed. Step 3 is next. `fpl-agent check` must pass before any plan is recommended. Never log in to
+FPL, never store FPL credentials, and never build code that changes the team.
 
 ## Goal
 

@@ -1,0 +1,11 @@
+# A plan to check. The rules engine reads this from inputs/plan.yaml. These players are made up.
+
+transfers:                 # use [] to hold
+  - {out: Player018, in: Player048}
+chip: null                 # wildcard, freehit, bboost, 3xc or null
+
+starting: [Player001, Player048, Player034, Player050, Player084, Player100, Player116, Player222,
+           Player133, Player149, Player165]
+bench: [Player167, Player068, Player202, Player186]   # keeper, then subs in order
+captain: Player165
+vice_captain: Player149

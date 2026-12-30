@@ -5,11 +5,13 @@ from datetime import UTC, datetime
 import httpx
 
 from .client import FplClient
+from .rules import Limits
 from .settings import ROOT
 
 SAMPLES = ROOT / "samples"
 SAMPLE_NOW = datetime(2030, 1, 2, 12, 0, tzinfo=UTC)
 SAMPLE_TEAM_ID = 1
+SAMPLE_LIMITS = Limits(6, 5, ("points hit", "chip", "selling Player165"))
 
 
 def _respond(request: httpx.Request) -> httpx.Response:

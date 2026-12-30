@@ -63,6 +63,7 @@ class Player(FeedModel):
     selected_by_percent: Number
     minutes: int = Field(ge=0)
     yellow_cards: int = Field(ge=0)
+    can_select: bool  # False once a player has left the league
 
     @property
     def position(self) -> str:
@@ -86,10 +87,36 @@ class Player(FeedModel):
         return f"{STATUS_TEXT[self.status]}, {chance_text}: {self.news or 'no news given'}"
 
 
+class ChipWindow(FeedModel):
+    name: str
+    number: int  # how many times it can be played in this window
+    start_event: int
+    stop_event: int
+
+
+class PositionRules(FeedModel):
+    id: int
+    squad_select: int
+    squad_min_play: int
+    squad_max_play: int
+
+
+class GameSettings(FeedModel):
+    squad_squadsize: int
+    squad_squadplay: int
+    squad_team_limit: int
+    transfers_sell_on_fee: Number
+    element_sell_at_purchase_price: bool
+    max_extra_free_transfers: int
+
+
 class Bootstrap(FeedModel):
     events: list[Gameweek] = Field(min_length=1)
     teams: list[Team] = Field(min_length=1)
     elements: list[Player] = Field(min_length=1)
+    chips: list[ChipWindow] = Field(min_length=1)
+    element_types: list[PositionRules] = Field(min_length=1)
+    game_settings: GameSettings
 
     @model_validator(mode="after")
     def _check_references(self):

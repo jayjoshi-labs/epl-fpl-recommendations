@@ -2,7 +2,7 @@ import pytest
 
 from fpl_agent import cli, settings
 from fpl_agent.client import FeedError
-from fpl_agent.sample import SAMPLE_NOW, sample_client
+from fpl_agent.sample import SAMPLE_LIMITS, SAMPLE_NOW, SAMPLES, sample_client
 
 
 def test_sample_status(capsys):
@@ -18,7 +18,8 @@ def test_sample_status(capsys):
 
 def test_status_without_a_team_id():
     with sample_client() as client:
-        assert "No squad shown: set FPL_TEAM_ID" in cli.status_report(client, None, SAMPLE_NOW)
+        report = cli.status_report(client, None, SAMPLE_NOW, SAMPLE_LIMITS)
+    assert "No squad shown: set FPL_TEAM_ID" in report
 
 
 def test_a_failed_check_says_make_no_transfer(monkeypatch, capsys):
@@ -30,8 +31,45 @@ def test_a_failed_check_says_make_no_transfer(monkeypatch, capsys):
     assert "make no transfer" in capsys.readouterr().err
 
 
+def test_sample_check_passes(capsys):
+    assert cli.main(["check", "--sample"]) == 0
+    output = capsys.readouterr().out
+    assert "PASSED" in output
+    assert "Player018 (5.6m) to Player048 (4.3m)" in output
+    assert "Free transfers used: 1 of 1. Points cost: 0" in output
+    assert "Bank after: 2.6m" in output
+    assert "Squad matches FPL's record from the GW17 deadline" in output
+
+
+def check_edited(tmp_path, team_edit=("", ""), plan_edit=("", ""), team_id=1):
+    for name, edit in (("my_team.yaml", team_edit), ("plan.yaml", plan_edit)):
+        (tmp_path / name).write_text((SAMPLES / name).read_text().replace(*edit))
+    with sample_client() as client:
+        return cli.check_report(client, team_id, SAMPLE_NOW, SAMPLE_LIMITS, tmp_path)
+
+
+def test_failed_check_says_no_transfer_and_why(tmp_path):
+    text, passed = check_edited(tmp_path, plan_edit=("captain: Player165", "captain: Player068"))
+    assert not passed
+    assert "FAILED: make no transfer" in text
+    assert "captain Player068 is not in the starting 11" in text
+
+
+def test_a_squad_that_differs_from_fpl_is_pointed_out(tmp_path):
+    text, _ = check_edited(
+        tmp_path, team_edit=("Player167, selling_price: 7.0", "17, selling_price: 5.7")
+    )
+    assert "Out: Player167. In: Player017. Confirm" in text
+
+
+def test_check_without_a_team_id_says_the_squad_was_not_compared(tmp_path):
+    text, passed = check_edited(tmp_path, team_id=None)
+    assert passed
+    assert "Squad not compared with FPL" in text
+
+
 def test_config_file_sets_the_age_limit():
-    assert settings.max_age_hours() == 6
+    assert settings.limits().max_age_hours == 6
 
 
 @pytest.mark.parametrize("value", ["0", "-1", "true", "soon"])
@@ -39,7 +77,7 @@ def test_bad_age_limit_is_rejected(tmp_path, value):
     path = tmp_path / "config.yaml"
     path.write_text(f"data:\n  max_age_hours: {value}\n")
     with pytest.raises(ValueError):
-        settings.max_age_hours(path)
+        settings.limits(path)
 
 
 def test_team_id_comes_from_the_environment_then_the_env_file(tmp_path, monkeypatch):

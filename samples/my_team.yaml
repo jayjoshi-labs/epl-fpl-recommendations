@@ -1,0 +1,27 @@
+# Your team right now. Copy to inputs/my_team.yaml, which git ignores. These players are made up.
+# Names can be the FPL short name, "Name (Club)" if two players share it, or the FPL id.
+
+gameweek: 19                               # the next deadline this team is for
+confirmed_at: 2030-01-02T06:30:00-05:00    # when you last checked it in the app, with UTC offset
+bank: 1.3
+free_transfers: 1
+
+# For each player give one of:
+#   selling_price: what the app says you would get today
+#   bought_at: what you paid. The selling price is then worked out and stays right after changes
+squad:
+  - {player: Player001, selling_price: 4.1}
+  - {player: Player167, selling_price: 7.0}
+  - {player: Player018, bought_at: 5.5}
+  - {player: Player034, selling_price: 7.4}
+  - {player: Player050, selling_price: 4.5}
+  - {player: Player186, selling_price: 4.6}
+  - {player: Player202, selling_price: 6.2}
+  - {player: Player068, selling_price: 6.3}
+  - {player: Player084, selling_price: 7.9}
+  - {player: Player100, selling_price: 5.0}
+  - {player: Player116, selling_price: 6.6}
+  - {player: Player222, selling_price: 8.2}
+  - {player: Player133, selling_price: 8.3}
+  - {player: Player149, selling_price: 5.4}
+  - {player: Player165, bought_at: 6.7}

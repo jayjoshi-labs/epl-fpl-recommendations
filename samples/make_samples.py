@@ -41,6 +41,7 @@ def make_player(player_id, club, element_type):
         "selected_by_percent": f"{player_id % 40}.1",
         "minutes": 1000 + player_id,
         "yellow_cards": player_id % 5,
+        "can_select": True,
     }
 
 
@@ -145,6 +146,25 @@ def main():
                 for club in range(1, CLUBS + 1)
             ],
             "elements": players,
+            "chips": [
+                {"name": name, "number": 1, "start_event": start, "stop_event": stop}
+                for start, stop in ((1, 19), (20, 38))
+                for name in ("wildcard", "freehit", "bboost", "3xc")
+            ],
+            "element_types": [
+                {"id": 1, "squad_select": 2, "squad_min_play": 1, "squad_max_play": 1},
+                {"id": 2, "squad_select": 5, "squad_min_play": 3, "squad_max_play": 5},
+                {"id": 3, "squad_select": 5, "squad_min_play": 2, "squad_max_play": 5},
+                {"id": 4, "squad_select": 3, "squad_min_play": 1, "squad_max_play": 3},
+            ],
+            "game_settings": {
+                "squad_squadsize": 15,
+                "squad_squadplay": 11,
+                "squad_team_limit": 3,
+                "transfers_sell_on_fee": 0.5,
+                "element_sell_at_purchase_price": False,
+                "max_extra_free_transfers": 4,
+            },
         },
         "fixtures": fixtures,
         "element-summary-1": {

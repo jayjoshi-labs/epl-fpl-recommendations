@@ -5,14 +5,21 @@ from pathlib import Path
 
 import yaml
 
+from .rules import Limits
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def max_age_hours(path: Path = ROOT / "config.yaml") -> float:
-    value = yaml.safe_load(path.read_text(encoding="utf-8"))["data"]["max_age_hours"]
-    if isinstance(value, bool) or not isinstance(value, int | float) or value <= 0:
-        raise ValueError(f"data.max_age_hours must be a positive number, got {value!r}")
-    return value
+def limits(path: Path = ROOT / "config.yaml") -> Limits:
+    config = yaml.safe_load(path.read_text(encoding="utf-8"))
+    max_age = config["data"]["max_age_hours"]
+    if isinstance(max_age, bool) or not isinstance(max_age, int | float) or max_age <= 0:
+        raise ValueError(f"data.max_age_hours must be a positive number, got {max_age!r}")
+    return Limits(
+        max_age_hours=max_age,
+        max_free_transfers=config["transfers"]["max_saved_free_transfers"],
+        always_flag=tuple(config["recommendations"]["always_flag"]),
+    )
 
 
 def team_id(env_file: Path = ROOT / ".env") -> int | None:
