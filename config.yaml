@@ -1,0 +1,30 @@
+# Every limit and threshold lives here. Code reads this file; the model cannot change it.
+
+mode: recommend_only   # Jay makes every change himself
+
+planning:
+  horizon_gameweeks: 5
+  risk_style: chasing        # prefer upside when projections are close
+  mini_league_target: null   # Jay to set
+
+data:
+  max_age_hours: 6
+  refetch_fpl_every_run: true
+  min_projection_sources: 2
+
+captain:
+  tie_margin_points: 0.3     # within this, take the lower-owned player
+
+plan_changes:
+  min_projection_move_per_gw: 0.5
+
+transfers:
+  max_saved_free_transfers: 5
+
+# Starting values. Jay can change any of these.
+recommendations:
+  min_transfer_gain_over_horizon: 2
+  points_hits:
+    default: none
+    only_consider_if: "two or more starters are out, or the gain clearly beats 4 points"
+  always_flag: ["points hit", "chip", "selling Haaland", "selling B.Fernandes"]
