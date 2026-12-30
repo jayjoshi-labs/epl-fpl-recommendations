@@ -3,9 +3,11 @@
 A Fantasy Premier League adviser for the 2026/27 season. It recommends only: it never logs in to
 FPL and never changes the team.
 
-**Status:** steps 1 to 3 of the build order in `CLAUDE.md` are built: the read-only FPL client,
-the rules engine and projection inputs. It does not recommend anything yet. No outside projection
-site is automated: `docs/source-terms.md` says what each one allows.
+**[See this week's team and advice](https://jayjoshi-labs.github.io/epl-fpl-recomendations/)**
+(works once GitHub Pages is switched on for the `docs/` folder)
+
+**Status:** steps 1 to 4 of the build order in `CLAUDE.md` are built. Projections come from FPL and
+a hand-filled CSV. `docs/source-terms.md` says what each outside site allows.
 
 ## Run it
 
@@ -57,6 +59,16 @@ uv run fpl-agent projections
   such as Solio and Pras, share one vote. Those rules are in `config.yaml`
 - Numbers more than 6 hours old, or from before the last deadline, are left out and listed
 
+### Get the week's advice
+
+```bash
+uv run fpl-agent recommend --publish
+```
+
+It gives the transfers or a hold, the lineup, captain, bench and main risk. `--publish` also writes
+the web page to `docs/index.html`. Commit and push that file to update the site. The page is not
+written if a check fails. Edit `watchlist.yaml` to change the moves being watched.
+
 Run the tests:
 
 ```bash
@@ -70,7 +82,7 @@ uv run pytest
 | `CLAUDE.md` | The spec: goal, rules, checks, data sources and build order |
 | `config.yaml` | Every limit and threshold |
 | `STATE.md` | Squad and plan as of 29 Dec 2026. Goes stale daily; live data always wins |
-| `src/fpl_agent/` | The code. `client.py` fetches, `models.py` validates, `rules.py` checks plans, `projections.py` combines sources |
+| `src/fpl_agent/` | The code. `client.py` fetches, `models.py` validates, `rules.py` checks plans, `projections.py` combines sources, `advice.py` decides, `site.py` writes the page |
 | `samples/` | A made-up feed for tests and the demo. No real FPL data |
 | `.env.example` | Settings template. Copy to `.env`, which is never committed |
 
@@ -79,4 +91,6 @@ that runs the agent.
 
 ## Next step
 
-Step 4 of the build order: the weekly recommendation. Win odds, clean sheet odds and team goals have no input yet.
+Step 5 of the build order: creator podcast notes. Still missing from step 4: win odds, clean sheet
+odds and team goals as evidence for each pick, and the check against last week's plan that stops
+flip-flopping, which needs the logs from step 6.

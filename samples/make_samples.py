@@ -208,7 +208,7 @@ def main():
     }
     for name, content in files.items():
         (FOLDER / f"{name}.json").write_text(json.dumps(content, indent=1) + "\n")
-    write_projections([*squad, 48])
+    write_projections([*squad, 48, 63])
 
 
 def write_projections(player_ids):
@@ -226,7 +226,7 @@ def write_projections(player_ids):
             for player_id in player_ids:
                 row = [source, captured, f"Player{player_id:03}"]
                 for gameweek in gameweeks:
-                    points = 2 + (player_id + gameweek) % 5 + shift
+                    points = 2 + (player_id + gameweek) % 5 + shift + (3 if player_id == 63 else 0)
                     if source == "Model B" and (player_id, gameweek) == (165, 20):
                         points += 2
                     missing = source == "Model B" and (player_id, gameweek) == (48, 23)

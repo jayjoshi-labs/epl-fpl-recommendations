@@ -3,6 +3,7 @@
 fpl-agent status: show deadlines, squad and flags.
 fpl-agent check: test a plan against every rule before it is recommended.
 fpl-agent projections: combine projected points and show where they fall short.
+fpl-agent recommend: this week's advice. --publish also writes the web page.
 """
 
 import argparse
@@ -11,13 +12,15 @@ from datetime import UTC, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import sample, settings
+from . import sample, settings, site
+from .advice import Advice, Adviser
 from .client import FeedError, FplClient, check_fixtures
-from .inputs import load_plan, load_projections, load_team
+from .inputs import load_plan, load_projections, load_team, load_watchlist
 from .models import POSITIONS, Bootstrap, EntryHistory, Picks, Player, format_price
 from .projections import ProjectionLimits, combine
 from .rules import Limits, Plan, TeamState, Verdict, check_plan
 
+PAGE = settings.ROOT / "docs" / "index.html"
 EASTERN = ZoneInfo("America/New_York")
 
 
@@ -28,10 +31,15 @@ def main(argv: list[str] | None = None) -> int:
         ("status", "show deadlines, squad and flags"),
         ("check", "check inputs/my_team.yaml and inputs/plan.yaml against every rule"),
         ("projections", "combine inputs/manual_projections.csv with FPL's own numbers"),
+        ("recommend", "this week's advice"),
     ):
         command = commands.add_parser(name, help=text)
         command.add_argument("--team-id", type=int, help="overrides FPL_TEAM_ID")
         command.add_argument("--sample", action="store_true", help="use made-up data, no network")
+        if name == "recommend":
+            command.add_argument(
+                "--publish", action="store_true", help="write the web page to docs/index.html"
+            )
     args = parser.parse_args(argv)
 
     try:
@@ -40,11 +48,15 @@ def main(argv: list[str] | None = None) -> int:
             client, now, folder = sample.sample_client(), sample.SAMPLE_NOW, sample.SAMPLES
             team_id, limits = sample.SAMPLE_TEAM_ID, sample.SAMPLE_LIMITS
             projection_limits = sample.SAMPLE_PROJECTION_LIMITS
+            advice_limits = sample.SAMPLE_ADVICE_LIMITS
+            watchlist = folder / "watchlist.yaml"
         else:
             client, now, folder = FplClient(), datetime.now(UTC), settings.ROOT / "inputs"
             team_id = args.team_id if args.team_id is not None else settings.team_id()
             limits = settings.limits()
             projection_limits = settings.projection_limits()
+            advice_limits = settings.advice_limits()
+            watchlist = settings.ROOT / "watchlist.yaml"
         with client:
             if args.command == "status":
                 print(status_report(client, team_id, now, limits))
@@ -52,6 +64,19 @@ def main(argv: list[str] | None = None) -> int:
             if args.command == "projections":
                 print(projection_report(client, now, projection_limits, folder))
                 return 0
+            if args.command == "recommend":
+                groups = (projection_limits, limits, advice_limits)
+                adviser, advice, as_of = build_advice(
+                    client, team_id, now, groups, folder, watchlist
+                )
+                print(advice_text(adviser, advice, as_of))
+                if args.publish and not advice.verdict.ok:
+                    print("\nPage not written, because a check failed")
+                elif args.publish:
+                    page = Path("sample-page.html") if args.sample else PAGE
+                    page.write_text(site.render(adviser, advice, as_of, args.sample), "utf-8")
+                    print(f"\nPage written to {page}")
+                return 0 if advice.verdict.ok else 1
             text, passed = check_report(client, team_id, now, limits, folder)
             print(text)
             return 0 if passed else 1
@@ -195,6 +220,67 @@ def _best_first(total: float | None) -> tuple[bool, float]:
 
 def _points(value: float | None) -> str:
     return "-" if value is None else f"{value:.1f}"
+
+
+def build_advice(client, team_id, now, all_limits, folder, watchlist):
+    projection_limits, limits, advice_limits = all_limits
+    bootstrap, fixtures = client.bootstrap(), client.fixtures()
+    for fetched in (bootstrap, fixtures):
+        fetched.require_fresh(limits.max_age_hours, now)
+    feed = bootstrap.data
+    check_fixtures(feed, fixtures.data)
+    typed = load_projections(folder / "manual_projections.csv", feed)
+    combined = combine(feed, fixtures.data, typed, bootstrap.as_of, projection_limits, now)
+    team = load_team(folder / "my_team.yaml", feed)
+    chips = None
+    if team_id is not None:
+        history = client.entry_history(team_id)
+        history.require_fresh(limits.max_age_hours, now)
+        chips = history.data.chips
+    adviser = Adviser(feed, fixtures.data, team, combined, limits, advice_limits, now, chips)
+    advice = adviser.recommend(load_watchlist(watchlist, feed))
+    return adviser, advice, min(bootstrap.as_of, fixtures.as_of)
+
+
+def advice_text(adviser: Adviser, advice: Advice, as_of: datetime) -> str:
+    players, plan, verdict = adviser.players, advice.plan, advice.verdict
+    lines = [site.headline(adviser, advice), *(f"  {reason}" for reason in advice.reasons)]
+    lines += [f"  Wait until {text} has finished" for text in advice.waits]
+    lines += [f"  Main risk: {advice.risk}", "", f"Lineup for GW{advice.gameweek}"]
+
+    def name(player_id: int) -> str:
+        mark = {plan.captain: " (C)", plan.vice_captain: " (V)"}.get(player_id, "")
+        points = adviser.points(player_id, advice.gameweek)
+        return f"{players[player_id].web_name}{mark} {points:.1f}"
+
+    for position in POSITIONS.values():
+        group = [name(i) for i in plan.starting if players[i].position == position]
+        lines.append(f"  {position}: {', '.join(group)}")
+    lines.append(f"  Bench: {', '.join(name(i) for i in plan.bench)}")
+    lines.append(
+        f"  Free transfers used: {verdict.free_transfers_used} of "
+        f"{adviser.team.free_transfers}. Points cost: {verdict.points_cost}"
+    )
+    if verdict.bank_after is not None:
+        lines.append(f"  Bank after: {format_price(verdict.bank_after)}")
+    if advice.hit_option:
+        hit, net = advice.hit_option
+        moves = site.moves_text(adviser, hit.transfers)
+        lines += ["", f"Option with a points hit: {moves}, gains {net:.1f} after the hit"]
+    watch = []
+    for item in advice.watch:
+        move = f"{players[item.move.out].web_name} to {players[item.move.into].web_name}"
+        status = [*item.problems, *(f"wait for {text}" for text in item.waits)]
+        watch.append(f"{move}: {'. '.join(status) or 'possible now'}")
+    for title, items in (
+        ("Problems", verdict.problems),
+        ("Flags", verdict.flags),
+        ("Notes", verdict.notes),
+        ("Moves being watched", watch),
+    ):
+        if items:
+            lines += ["", title, *(f"  {item}" for item in items)]
+    return "\n".join([*lines, "", f"Data as of {_eastern(as_of)}"])
 
 
 def _verdict_lines(feed: Bootstrap, team: TeamState, plan: Plan, verdict: Verdict) -> list[str]:

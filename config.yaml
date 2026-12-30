@@ -21,17 +21,20 @@ projections:
 
 captain:
   tie_margin_points: 0.3     # within this, take the lower-owned player
+  min_start_chance: 0.75     # captain and vice-captain must be at least this likely to start
 
 plan_changes:
   min_projection_move_per_gw: 0.5
 
 transfers:
   max_saved_free_transfers: 5
+  tie_margin_points: 0.5     # within this over the horizon, prefer the lower-owned option
 
 # Starting values. Jay can change any of these.
 recommendations:
   min_transfer_gain_over_horizon: 2
   points_hits:
     default: none
+    starters_out: 2          # this many starters out allows a hit to be shown
     only_consider_if: "two or more starters are out, or the gain clearly beats 4 points"
   always_flag: ["points hit", "chip", "selling Haaland", "selling B.Fernandes"]

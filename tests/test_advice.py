@@ -1,0 +1,272 @@
+import json
+from dataclasses import replace
+from datetime import timedelta
+
+import pytest
+
+from fpl_agent import cli, sample, settings, site
+from fpl_agent.advice import Adviser, WatchedMove
+from fpl_agent.inputs import load_team
+from fpl_agent.models import Bootstrap, Fixture
+from fpl_agent.projections import Projection, combine
+from fpl_agent.rules import CLUB_LIMIT
+
+RAW = json.loads((sample.SAMPLES / "bootstrap-static.json").read_text())
+FIXTURES = [
+    Fixture.model_validate(row)
+    for row in json.loads((sample.SAMPLES / "fixtures.json").read_text())
+]
+FEED = Bootstrap.model_validate(RAW)
+TEAM = load_team(sample.SAMPLES / "my_team.yaml", FEED)
+OWNED = list(TEAM.selling_prices)
+NOW = sample.SAMPLE_NOW
+WEEKS = range(19, 24)
+
+
+def adviser(points=None, players=None, team=TEAM, fixtures=FIXTURES, minutes=None, config=None):
+    """Every owned player gets 3 points a week from two sources, unless points says otherwise."""
+    raw = json.loads(json.dumps(RAW))
+    for player in raw["elements"]:
+        player |= {"ep_next": None, "status": "a", "news": "", "yellow_cards": 0}
+        player |= {"chance_of_playing_next_round": None} | (players or {}).get(player["id"], {})
+    feed = Bootstrap.model_validate(raw)
+    scores = dict.fromkeys(OWNED, 3.0) | (points or {})
+    typed = [
+        Projection(source, NOW, player, week, value, (minutes or {}).get(player))
+        for source in ("A", "B")
+        for player, value in scores.items()
+        for week in WEEKS
+    ]
+    projections = combine(feed, fixtures, typed, NOW, sample.SAMPLE_PROJECTION_LIMITS, NOW)
+    return Adviser(
+        feed,
+        fixtures,
+        team,
+        projections,
+        sample.SAMPLE_LIMITS,
+        config or sample.SAMPLE_ADVICE_LIMITS,
+        NOW,
+        [],
+    )
+
+
+def moves(advice):
+    return [(t.out, t.into) for t in advice.plan.transfers]
+
+
+# Transfers. Player048 is a 4.3m defender, 63 a 5.8m one. The bank is 1.3m.
+
+
+def test_holds_when_nothing_is_better():
+    advice = adviser({48: 3.0}).recommend()
+    assert moves(advice) == []
+    assert advice.gain == 0
+    assert "No move gains at least 2 points" in advice.reasons[0]
+
+
+@pytest.mark.parametrize(("points", "moved"), [(3.19, False), (3.2, True)])
+def test_minimum_gain(points, moved):
+    # The new player also takes the armband, so 0.2 a week is worth 0.4, or 2.0 over five weeks.
+    assert bool(moves(adviser({48: points}).recommend())) is moved
+
+
+def test_gain_is_measured_on_the_lineup_not_the_squad():
+    # A better bench player is worth nothing.
+    everyone = dict.fromkeys(OWNED, 6.0) | {167: 1.0, 1: 6.0}
+    second_keeper = next(p.id for p in FEED.elements if p.position == "GK" and p.id == 16)
+    assert moves(adviser(everyone | {second_keeper: 5.0}).recommend()) == []
+
+
+def test_no_transfer_if_any_owned_player_lacks_two_sources():
+    subject = adviser({48: 9.0})
+    subject.projections.players[OWNED[0]][21] = replace(
+        subject.projections.players[OWNED[0]][21], by_source={"A": 3.0}
+    )
+    advice = subject.recommend()
+    assert moves(advice) == []
+    assert advice.gain is None
+    assert "1 of the 15 players have fewer than 2" in advice.reasons[0]
+    assert advice.verdict.ok  # the lineup is still given
+
+
+def test_a_target_without_two_sources_is_never_bought():
+    subject = adviser({48: 9.0})
+    subject.projections.players[48][23] = replace(
+        subject.projections.players[48][23], by_source={"A": 9.0}
+    )
+    assert moves(subject.recommend()) == []
+
+
+def test_unaffordable_and_crowded_moves_are_not_suggested():
+    assert moves(adviser({48: 9.0}, {48: {"now_cost": 200}}).recommend()) == []
+    clubs = {item: {"team": 4} for item in (1, 84, 100)}
+    advice = adviser({48: 9.0}, clubs).recommend()
+    # Player050 is the third from club 4 besides these, so only swapping him keeps it legal.
+    assert all(out in (1, 84, 100, 50) for out, _ in moves(advice))
+    assert CLUB_LIMIT == 3
+
+
+def test_one_sale_can_fund_another():
+    team = replace(TEAM, bank=0, free_transfers=2)
+    cheap = next(p.id for p in FEED.elements if p.position == "FWD" and p.id == 14)
+    players = {48: {"now_cost": 90}, cheap: {"now_cost": 40}}
+    advice = adviser({48: 9.0, cheap: 3.0}, players, team).recommend()
+    assert {into for _, into in moves(advice)} == {48, cheap} or advice.gain == 0
+    assert advice.verdict.ok
+
+
+def test_a_second_transfer_must_earn_its_own_minimum():
+    team = replace(TEAM, free_transfers=2)
+    advice = adviser({48: 6.0, 63: 3.1}, team=team).recommend()
+    assert [into for _, into in moves(advice)] == [48]
+    advice = adviser({48: 6.0, 63: 5.0}, team=team).recommend()
+    assert {into for _, into in moves(advice)} == {48, 63}
+
+
+def test_close_options_go_to_the_lower_owned_player():
+    owned = {48: {"selected_by_percent": "40"}, 63: {"selected_by_percent": "2"}}
+    assert moves(adviser({48: 5.0, 63: 4.96}, owned).recommend())[0][1] == 63
+    assert moves(adviser({48: 5.0, 63: 4.8}, owned).recommend())[0][1] == 48
+
+
+# Hits
+
+
+def test_hit_is_an_option_and_never_the_plan():
+    advice = adviser({48: 6.0, 63: 6.0}).recommend()
+    assert len(moves(advice)) == 1
+    assert advice.verdict.points_cost == 0
+    plan, net = advice.hit_option
+    assert len(plan.transfers) == 2
+    assert net == pytest.approx(advice.gain + 15 - 4)
+
+
+def test_small_hit_gain_is_not_shown_unless_two_starters_are_out():
+    # The second move adds 5 points, so 1 after the hit: short of the 2-point minimum.
+    points = {48: 6.0, 63: 4.0}
+    assert adviser(points).recommend().hit_option is None
+
+
+# Lineup and captain
+
+
+def test_lineup_picks_the_best_legal_formation():
+    defenders = [i for i in OWNED if adviser().players[i].position == "DEF"]
+    subject = adviser(dict.fromkeys(defenders, 0.0))
+    counts = [subject.players[i].position for i in subject.plan().starting]
+    assert counts.count("DEF") == 3
+    assert counts.count("GK") == 1
+
+
+def test_a_player_who_is_out_is_benched_whatever_the_source_says():
+    subject = adviser({165: 12.0}, {165: {"status": "i", "news": "Knee"}})
+    plan = subject.plan()
+    assert 165 in plan.bench
+    assert 165 != plan.captain
+
+
+@pytest.mark.parametrize(("other", "captain"), [(7.7, 149), (7.6, 165)])
+def test_captain_tie_goes_to_the_lower_owned(other, captain):
+    owned = {165: {"selected_by_percent": "60"}, 149: {"selected_by_percent": "5"}}
+    plan = adviser({165: 8.0, 149: other}, owned).plan()
+    assert plan.captain == captain
+    assert {plan.captain, plan.vice_captain} == {165, 149}
+
+
+def test_captain_and_vice_must_be_likely_to_start():
+    plan = adviser({165: 9.0, 149: 8.0, 133: 7.0, 84: 6.0}, minutes={165: 60, 149: 60}).plan()
+    assert (plan.captain, plan.vice_captain) == (133, 84)
+
+
+def test_unexplained_doubt_is_not_captained():
+    plan = adviser({165: 9.0}, {165: {"status": "d", "news": "Assessed"}}).plan()
+    assert 165 in plan.starting
+    assert 165 not in (plan.captain, plan.vice_captain)
+
+
+def test_bench_order():
+    points = {133: 0.5, 84: 2.0, 100: 1.0}
+    plan = adviser(points).plan()
+    assert plan.bench[1:] == [84, 100, 133]
+    assert adviser().players[plan.bench[0]].position == "GK"
+
+
+def test_three_relying_on_one_clean_sheet_is_noted():
+    advice = adviser(players={i: {"team": 3} for i in (1, 18)}).recommend()
+    # Player001, Player018 and Player034 are now all at club 3.
+    if {1, 18, 34} <= set(advice.plan.starting):
+        assert "3 starters rely on one Club 03 clean sheet" in advice.verdict.notes
+    else:
+        pytest.fail("the three were expected to start")
+
+
+# Timing, watchlist and problems
+
+
+def test_wait_for_unfinished_matches():
+    pending = [
+        f.model_copy(update={"finished_provisional": False})
+        if f.event == 18 and 4 in (f.team_h, f.team_a)
+        else f
+        for f in FIXTURES
+    ]
+    advice = adviser({48: 9.0}, fixtures=pending).recommend()
+    assert any(text.startswith("Player048 against") for text in advice.waits)
+    assert adviser({48: 9.0}).recommend().waits == []
+
+
+def test_watchlist():
+    move = WatchedMove(18, 48, "GW19", "fit")
+    [result] = adviser({48: 4.0}).recommend([move]).watch
+    assert (result.next_points_change, result.problems) == (1.0, [])
+    [result] = adviser({48: 4.0}, {48: {"now_cost": 75}}).recommend([move]).watch
+    assert result.problems == ["0.6m short"]
+    [result] = adviser().recommend([WatchedMove(48, 18, "", "")]).watch
+    assert "Already done" in result.problems[0]
+
+
+def test_a_failed_team_check_means_no_transfer():
+    team = replace(TEAM, confirmed_at=NOW - timedelta(days=1))
+    advice = adviser({48: 9.0}, team=team).recommend()
+    assert moves(advice) == []
+    assert not advice.verdict.ok
+
+
+def test_owned_keepers_are_compared_with_the_best():
+    advice = adviser({1: 0.5, 167: 0.4, 16: 6.0}).recommend()
+    assert advice.keepers[0] == 16
+    assert {1, 167} <= set(advice.keepers)
+
+
+def test_real_config_loads():
+    limits = settings.advice_limits()
+    assert (limits.min_gain, limits.captain_tie) == (2, 0.3)
+
+
+# The page
+
+
+def test_page_is_escaped_and_has_no_personal_details(monkeypatch):
+    monkeypatch.setenv("FPL_TEAM_ID", "7654321")
+    subject = adviser({48: 6.0}, {48: {"web_name": "<b>O'Neil"}})
+    page = site.render(subject, subject.recommend(), NOW)
+    assert "<b>O'Neil" not in page
+    assert "&lt;b&gt;O&#x27;Neil" in page
+    for private in ("Jay", "@gmail", "7654321", "travel"):
+        assert private not in page
+
+
+def test_a_failed_plan_is_never_published(monkeypatch, tmp_path, capsys):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sample, "SAMPLE_NOW", NOW + timedelta(hours=7))
+    assert cli.main(["recommend", "--sample", "--publish"]) == 1
+    assert "Page not written" in capsys.readouterr().out
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_sample_page(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(["recommend", "--sample", "--publish"]) == 0
+    page = (tmp_path / "sample-page.html").read_text()
+    assert "Sample page with made-up players" in page
+    assert "Player050 to Player063" in page

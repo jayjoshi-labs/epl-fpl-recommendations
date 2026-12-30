@@ -5,6 +5,7 @@ from pathlib import Path
 
 import yaml
 
+from .advice import AdviceLimits
 from .projections import ProjectionLimits
 from .rules import Limits
 
@@ -36,6 +37,18 @@ def projection_limits(path: Path = ROOT / "config.yaml") -> ProjectionLimits:
         min_sources=sources,
         not_independent=config["projections"]["not_independent"],
         disagreement_points=config["projections"]["disagreement_points"],
+    )
+
+
+def advice_limits(path: Path = ROOT / "config.yaml") -> AdviceLimits:
+    config = yaml.safe_load(path.read_text(encoding="utf-8"))
+    captain, advice = config["captain"], config["recommendations"]
+    return AdviceLimits(
+        min_gain=advice["min_transfer_gain_over_horizon"],
+        captain_tie=captain["tie_margin_points"],
+        min_start_chance=captain["min_start_chance"],
+        transfer_tie=config["transfers"]["tie_margin_points"],
+        starters_out_for_hit=advice["points_hits"]["starters_out"],
     )
 
 

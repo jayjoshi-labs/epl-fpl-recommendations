@@ -16,10 +16,12 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    TypeAdapter,
     ValidationError,
     model_validator,
 )
 
+from .advice import WatchedMove
 from .models import SQUAD_SIZE, Bootstrap, Player
 from .projections import FPL_SOURCE, Projection
 from .rules import Plan, TeamState, Transfer, selling_price, simplify_name
@@ -112,6 +114,28 @@ def load_plan(path: Path, feed: Bootstrap) -> Plan:
         captain=find(typed.captain),
         vice_captain=find(typed.vice_captain),
     )
+
+
+class WatchLine(TransferLine):
+    when: str
+    only_if: str
+
+
+def load_watchlist(path: Path, feed: Bootstrap) -> list[WatchedMove]:
+    """Optional ideas to show beside the advice."""
+    if not path.exists():
+        return []
+    try:
+        content = yaml.safe_load(path.read_text(encoding="utf-8")) or []
+        lines = TypeAdapter(list[WatchLine]).validate_python(content)
+    except (yaml.YAMLError, ValidationError) as error:
+        raise InputError(f"{path.name} has a mistake: {error}") from error
+    return [
+        WatchedMove(
+            find_player(feed, line.out).id, find_player(feed, line.into).id, line.when, line.only_if
+        )
+        for line in lines
+    ]
 
 
 def load_projections(path: Path, feed: Bootstrap) -> list[Projection]:

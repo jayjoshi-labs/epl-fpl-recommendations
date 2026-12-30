@@ -206,7 +206,7 @@ def test_real_config():
 def test_sample_command(capsys):
     assert cli.main(["projections", "--sample"]) == 0
     output = capsys.readouterr().out
-    assert "15 of 16 players have enough sources" in output
+    assert "16 of 17 players have enough sources" in output
     assert "Not enough for a transfer: Player048\n" in output
     assert "Player165 GW20: Model A 2.0, Model B 4.4" in output
     assert "Model A gives Player186" in output

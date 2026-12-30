@@ -14,7 +14,7 @@ Selling prices in brackets, in millions.
 | FWD | Haaland (15.7), Calvert-Lewin (6.4), Evanilson (6.4) |
 
 - Free transfers for GW19: 1. Konsa to Elvedi has been made
-- Bank: not confirmed
+- Bank: 0.1m
 - First-half chips all used: Triple Captain GW3, Wildcard GW4, Bench Boost GW10, Free Hit GW18
 - Second set of all four covers GW20 to GW38
 

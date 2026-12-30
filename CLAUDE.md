@@ -10,11 +10,12 @@ Read with this file:
 
 ## Status
 
-Steps 1 to 3 of the build order are built, tested on made-up samples and checked against the live
-feed. Projections come from FPL's `ep_next` and the manual CSV only. No
-outside site is automated: none clearly allows it, see `docs/source-terms.md`. Step 4 is next. It must call `transfer_problems` in
-`projections.py`, and `fpl-agent check` must pass, before any transfer is recommended. Never log in
-to FPL, never store FPL credentials, and never build code that changes the team.
+Steps 1 to 4 of the build order are built, tested on made-up samples and checked against the live
+feed. For the week's advice, update `inputs/my_team.yaml`, then run `fpl-agent recommend --publish`.
+Projections come from FPL's `ep_next` and the manual CSV only. No outside site is automated: none
+clearly allows it, see `docs/source-terms.md`. Still missing from step 4: win, clean sheet and team
+goal odds, and the flip-flop check, which needs step 6. Never log in to FPL, never store FPL
+credentials, and never build code that changes the team.
 
 ## Goal
 
@@ -169,5 +170,9 @@ Finish and demo each step before starting the next.
 
 ## Usage
 
-Private, personal use. Premier League site terms reportedly need written approval for commercial
-use or for a database built from site content, so keep logs minimal and check before publishing.
+Personal, non-commercial use. The repository and its web page are public. Jay is happy for his team
+and recommendations to be seen. Never publish his personal details: full name, email, travel or
+location, or FPL team ID. Never publish an outside source's own numbers, only combined ones.
+
+Premier League site terms reportedly need written approval for commercial use or for a database
+built from site content, so keep logs minimal.
