@@ -9,8 +9,9 @@ from html import escape
 from zoneinfo import ZoneInfo
 
 from .advice import Advice, Adviser
-from .models import POSITIONS, format_price
+from .models import POSITIONS, Player, format_price
 from .rules import Transfer
+from .shirts import BOOKING, fitness, shirt
 
 EASTERN = ZoneInfo("America/New_York")
 
@@ -40,16 +41,18 @@ h2{font-size:1.375rem;letter-spacing:-.01em;margin:44px 0 12px}
 background:repeating-linear-gradient(var(--pitch) 0 70px,var(--pitch2) 70px 140px)}
 .row{display:flex;justify-content:center;gap:6px;margin-bottom:16px}
 .p{flex:0 1 132px;min-width:0;text-align:center}
-.shirt{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;
-background:#fff;color:#14231c;font-weight:700;font-size:.8125rem;position:relative}
-.arm{position:absolute;right:-9px;top:-5px;background:#14231c;color:#fff;border-radius:50%;
+.shirt{display:inline-block;width:62px;position:relative}
+.kit{display:block;width:100%;height:auto}
+.tag{position:absolute;left:-4px;top:-2px;width:20px;height:20px}.tag+.tag{top:20px}
+.mini{display:inline-block;width:24px;vertical-align:middle;margin-right:8px}
+.arm{position:absolute;right:-4px;top:-3px;background:#14231c;color:#fff;border-radius:50%;
 width:22px;height:22px;display:grid;place-items:center;font-size:.75rem}
 .p b{display:block;font-size:clamp(.66rem,2.6vw,.95rem);line-height:1.2;margin-top:6px;
 overflow-wrap:anywhere}
 .p small{display:block;font-size:.8125rem}
 .bench{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;
 padding:14px 10px;margin-top:10px;justify-content:center}
-.bench .shirt{background:var(--e3);color:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px}.key .tag{position:static;vertical-align:-4px}
 .scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{padding:9px 12px;text-align:left;border-top:1px solid var(--line);white-space:nowrap}
@@ -60,7 +63,8 @@ border-radius:12px;padding:12px 16px;margin-bottom:8px}
 .d1,.d2{background:var(--e2)}.d3{background:var(--e3)}.d4{background:var(--e4)}
 .d5{background:var(--e5)}
 ul{padding-left:20px;margin:8px 0}
-@media(max-width:600px){.wide{display:none}.pitch,.bench{padding-left:4px;padding-right:4px}
+@media(max-width:600px){.wide{display:none}.shirt{width:52px}.mini{width:20px;margin-right:5px}
+.pitch,.bench{padding-left:4px;padding-right:4px}
 .row,.bench{gap:2px}th,td{padding:8px 6px}td:first-child .soft{display:block}
 .f{padding:2px 5px;font-size:.8125rem}}
 footer{color:var(--soft);font-size:.875rem;padding-top:36px;padding-bottom:44px}
@@ -108,8 +112,12 @@ def render(adviser: Adviser, advice: Advice, data_time: datetime, sample: bool =
             arm = '<span class="arm" title="Captain">C</span>'
         elif player_id == plan.vice_captain:
             arm = '<span class="arm" title="Vice-captain">V</span>'
+        tags = BOOKING if player_id in advice.near_ban else ""
+        if player.is_flagged:
+            tags += fitness(player.flag_text)
+        kit = shirt(clubs[player.team], player.position == "GK")
         return (
-            f'<div class="p"><span class="shirt">{escape(clubs[player.team])}{arm}</span>'
+            f'<div class="p"><span class="shirt">{kit}{tags}{arm}</span>'
             f"<b>{escape(player.web_name)}</b><small>{escape(fixture_text(player_id))}</small>"
             f"<small>{adviser.points(player_id, gameweek):.1f} pts</small></div>"
         )
@@ -147,6 +155,8 @@ def render(adviser: Adviser, advice: Advice, data_time: datetime, sample: bool =
         '<div class="bench">' + "".join(token(i) for i in plan.bench) + "</div>",
         '<p class="soft">Bench in substitution order, after the keeper. '
         "Points are projections, before the captain is doubled.</p>",
+        f'<p class="soft key"><span>{BOOKING} One yellow card from a ban</span>'
+        f"<span>{fitness('Fitness doubt')} Fitness or availability doubt</span></p>",
     ]
     alerts = [*verdict.problems, *verdict.flags, *verdict.notes]
     if alerts:
@@ -223,7 +233,7 @@ def _fixture_table(adviser: Adviser, advice: Advice, clubs: dict[int, str]) -> s
             )
             cells += f"<td>{chips or 'blank'}</td>"
         rows.append(
-            f"<tr><td><b>{escape(player.web_name)}</b> "
+            f"<tr><td>{_mini(player, clubs)}<b>{escape(player.web_name)}</b> "
             f'<span class="soft">{escape(clubs[player.team])}</span></td>'
             f'<td class="wide">{player.position}</td>'
             f'<td class="wide">{format_price(player.now_cost)}</td>{cells}</tr>'
@@ -239,6 +249,11 @@ def _fixture_table(adviser: Adviser, advice: Advice, clubs: dict[int, str]) -> s
     )
 
 
+def _mini(player: Player, clubs: dict[int, str]) -> str:
+    kit = shirt(clubs[player.team], player.position == "GK", label=False)
+    return f'<span class="mini">{kit}</span>'
+
+
 def _difficulty(team: int, match) -> int:
     return match.team_h_difficulty if match.team_h == team else match.team_a_difficulty
 
@@ -246,7 +261,7 @@ def _difficulty(team: int, match) -> int:
 def _keeper_table(adviser: Adviser, advice: Advice, clubs: dict[int, str]) -> str:
     owned = {*advice.plan.starting, *advice.plan.bench}
     rows = [
-        f"<tr><td><b>{escape(adviser.players[i].web_name)}</b> "
+        f"<tr><td>{_mini(adviser.players[i], clubs)}<b>{escape(adviser.players[i].web_name)}</b> "
         f'<span class="soft">{escape(clubs[adviser.players[i].team])}</span></td>'
         f"<td>{format_price(adviser.players[i].now_cost)}</td>"
         f"<td>{adviser.points(i, advice.gameweek):.1f}</td>"

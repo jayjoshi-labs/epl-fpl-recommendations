@@ -73,6 +73,7 @@ class Advice:
     waits: list[str] = field(default_factory=list)  # matches to sit through before moving
     hit_option: tuple[Plan, float] | None = None  # shown beside the main plan, never instead
     keepers: list[int] = field(default_factory=list)
+    near_ban: list[int] = field(default_factory=list)
     watch: list[WatchResult] = field(default_factory=list)
 
 
@@ -190,6 +191,7 @@ class Adviser:
             )
         else:
             self._add_transfers(advice)
+        advice.near_ban = self._near_ban(advice.plan)
         advice.verdict.notes += self._lineup_notes(advice.plan)
         advice.risk = self._risk(advice)
         return advice
@@ -383,15 +385,19 @@ class Adviser:
             player = self.players[player_id]
             if self.projections.players[player_id][self.next.id].points is None:
                 notes.append(f"{player.web_name} has no GW{self.next.id} projection, counted as 0")
-        if self.next.id <= BAN_LAST_GAMEWEEK:
-            booked = [
-                self.players[item].web_name
-                for item in sorted(self._after(plan.transfers))
-                if self.players[item].yellow_cards == BAN_YELLOWS - 1
-            ]
-            if booked:
-                notes.append(f"One yellow card from a ban: {', '.join(booked)}")
+        booked = [self.players[item].web_name for item in self._near_ban(plan)]
+        if booked:
+            notes.append(f"One yellow card from a ban: {', '.join(booked)}")
         return notes
+
+    def _near_ban(self, plan: Plan) -> list[int]:
+        if self.next.id > BAN_LAST_GAMEWEEK:
+            return []
+        return [
+            item
+            for item in sorted(self._after(plan.transfers))
+            if self.players[item].yellow_cards == BAN_YELLOWS - 1
+        ]
 
     def _risk(self, advice: Advice) -> str:
         doubts = [

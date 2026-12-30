@@ -10,6 +10,7 @@ from fpl_agent.inputs import load_team
 from fpl_agent.models import Bootstrap, Fixture
 from fpl_agent.projections import Projection, combine
 from fpl_agent.rules import CLUB_LIMIT
+from fpl_agent.shirts import CLUBS
 
 RAW = json.loads((sample.SAMPLES / "bootstrap-static.json").read_text())
 FIXTURES = [
@@ -254,6 +255,25 @@ def test_page_is_escaped_and_has_no_personal_details(monkeypatch):
     assert "&lt;b&gt;O&#x27;Neil" in page
     for private in ("Jay", "@gmail", "7654321", "travel"):
         assert private not in page
+
+
+def test_page_draws_shirts_and_icons_with_no_outside_images():
+    players = {165: {"yellow_cards": 4}, 149: {"status": "d", "news": "Knock <b>"}}
+    subject = adviser(players=players)
+    advice = subject.recommend()
+    page = site.render(subject, advice, NOW)
+    assert advice.near_ban == [165]
+    lineup = page[page.index('<div class="pitch">') : page.index("Bench in substitution")]
+    assert lineup.count('class="kit"') == 15
+    assert lineup.count("One yellow card from a ban") == 1
+    assert "Knock &lt;b&gt;" in lineup
+    for outside in ("<img", "url(", "http"):
+        assert outside not in page
+
+
+def test_every_club_in_the_league_has_colours():
+    league = "ARS AVL BOU BRE BHA CHE COV CRY EVE FUL HUL IPS LEE LIV MCI MUN NEW NFO TOT SUN"
+    assert set(league.split()) == set(CLUBS)
 
 
 def test_a_failed_plan_is_never_published(monkeypatch, tmp_path, capsys):
