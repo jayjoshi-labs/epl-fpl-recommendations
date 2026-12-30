@@ -270,14 +270,9 @@ def test_page_draws_shirts_and_icons_with_no_outside_images():
     assert "Knock &lt;b&gt;" in lineup
     for outside in ("<img", "http", "//"):
         assert outside not in page
-    fonts = set(re.findall(r"url\(([^)]*)\)", page)) - {
-        "#glow",
-        "#torso",
-        "#sky",
-        "#beam",
-        "#grass",
-        "#crowd",
-    }
+    links = set(re.findall(r"url\(([^)]*)\)", page))
+    fonts = {link for link in links if not link.startswith("#")}
+    assert all(f'id="{link[1:]}"' in page for link in links - fonts)
     assert fonts
     assert all((settings.ROOT / "docs" / font).is_file() for font in fonts)
 

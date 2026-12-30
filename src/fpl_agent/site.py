@@ -62,7 +62,7 @@ text-align:center;padding:clamp(32px,7vh,76px) 16px 330px}
 .disc{width:210px;height:210px;margin:-120px auto 20px;border-radius:50%;border:8px solid #fff;
 display:grid;place-items:center;position:relative;box-shadow:0 14px 34px #07263d55;
 background:linear-gradient(#ffd23f,#ff8a3d)}
-.disc .kit{width:124px}
+.disc .kit{width:122px}
 .captain h2{font-size:clamp(2.4rem,6vw,3.75rem)}
 .captain p{max-width:56ch;margin:12px auto 0}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;
@@ -80,19 +80,24 @@ background:repeating-linear-gradient(#23984d 0 96px,#1d8a44 96px 192px)}
 max-width:none}
 .row{display:flex;justify-content:center;gap:8px;margin-bottom:22px}
 .pitch{padding-top:44px}
-.p{flex:0 1 158px;text-align:center;background:none;border:0;color:inherit;font:inherit;
+.p{flex:0 1 140px;text-align:center;background:none;border:0;color:inherit;font:inherit;
 padding:4px 0;cursor:pointer;border-radius:14px}
-.shirt{display:inline-block;width:86px;position:relative;transition:transform .2s;
-filter:drop-shadow(0 6px 5px #0004)}
+.shirt{display:inline-block;width:86px;position:relative;transition:transform .2s}
 .p:hover .shirt{transform:translateY(-8px) rotate(-3deg)}
 .p:focus-visible,nav a:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 .kit{display:block;width:100%;height:auto}
 .tag{position:absolute;left:-7px;top:-3px;width:26px;height:26px}.tag+.tag{top:25px}
 .arm{position:absolute;right:-7px;top:-5px;background:#ffd23f;color:#10212b;border-radius:50%;
 width:30px;height:30px;display:grid;place-items:center;font-weight:600}
-.p strong{display:block;font:800 clamp(1rem,3.4vw,1.45rem)/1.05 "Barlow Condensed",Impact,
-sans-serif;margin-top:6px}
-.p small{display:block;font-size:.9375rem;line-height:1.3}
+.plate{display:block;border-radius:12px;overflow:hidden;color:#10212b;margin-top:2px;
+box-shadow:0 5px 12px #04200f55}
+.plate>*{display:block;padding:3px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plate strong{font:800 clamp(.95rem,3.4vw,1.35rem)/1.2 "Barlow Condensed",Impact,sans-serif;
+background:#07263d;color:#fff}
+.plate b{background:#fff;font-size:1.125rem;line-height:1.3}
+.plate small{font-size:.875rem;font-weight:600;line-height:1.35}
+.kit text{font-family:"Barlow Condensed",Impact,sans-serif}
+.mini text,.bar text{display:none}
 .bench{display:flex;justify-content:center;gap:8px;background:#0b4a26;border-radius:22px;
 padding:18px 8px;margin-top:8px}
 .bench .shirt{width:66px}
@@ -140,8 +145,9 @@ footer p{max-width:70ch;margin:auto;text-align:center}
 .pitch .shirt{animation:drop .5s cubic-bezier(.3,1.6,.5,1)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}
 html{scroll-behavior:auto}}
-@media(max-width:640px){.hero{padding-bottom:300px}.shirt{width:58px}.bench .shirt{width:52px}
-.row,.bench{gap:2px}.p small{font-size:.8125rem}.tag{width:21px;height:21px;left:-5px}
+@media(max-width:640px){.hero{padding-bottom:300px}.shirt{width:62px}.bench .shirt{width:56px}
+.row,.bench{gap:5px}.plate small{font-size:.8125rem;padding:3px 0}
+.plate strong{font-size:.9rem;padding:4px 1px}.tag{width:21px;height:21px;left:-5px}
 .tag+.tag{top:20px}.arm{width:24px;height:24px;font-size:.875rem}.clock span{width:68px}
 .tiles{grid-template-columns:1fr 1fr}
 table,tbody,thead{display:block}tr{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;
@@ -191,6 +197,8 @@ def render(adviser: Adviser, advice: Advice, data_time: datetime, sample: bool =
     def token(player_id: int) -> str:
         player = players[player_id]
         arm = ""
+        found = adviser.matches(player_id, gameweek)
+        colour = f"d{_difficulty(player.team, found[0])}" if len(found) == 1 else "d3"
         if player_id == plan.captain:
             arm = '<span class="arm" title="Captain">C</span>'
         elif player_id == plan.vice_captain:
@@ -201,10 +209,10 @@ def render(adviser: Adviser, advice: Advice, data_time: datetime, sample: bool =
         return (
             f'<button class="p" popovertarget="p{player_id}">'
             f'<span class="shirt">{shirt(clubs[player.team])}{tags}{arm}</span>'
-            f"<strong>{escape(player.web_name)}</strong>"
-            f"<small>{escape(clubs[player.team])} v "
-            f"{escape(_fixture_text(adviser, player_id, gameweek))}</small>"
-            f"<small>{scores[player_id]:.1f} pts</small></button>"
+            f'<span class="plate"><strong>{escape(player.web_name)}</strong>'
+            f"<b>{scores[player_id]:.1f}</b>"
+            f'<small class="{colour}">{escape(_fixture_text(adviser, player_id, gameweek))}</small>'
+            "</span></button>"
         )
 
     rows = "".join(
@@ -247,7 +255,8 @@ def render(adviser: Adviser, advice: Advice, data_time: datetime, sample: bool =
         + "".join(f'<div><span class="big">{big}</span>{text}</div>' for big, text in tiles)
         + "</div></div><main>",
         f'<section class="team" id="team">{PITCH}<h2>The team for GW{gameweek}</h2>'
-        "<p>Tap a player for price, form and the next five matches.</p>"
+        "<p>Projected points, then the match, coloured by FPL difficulty. "
+        "Tap a player for more.</p>"
         f'<div class="pitch">{rows}</div>'
         '<div class="bench">' + "".join(token(i) for i in plan.bench) + "</div>"
         '<p class="key"><span>Bench in substitution order, after the keeper</span>'
