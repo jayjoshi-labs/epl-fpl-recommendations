@@ -102,6 +102,7 @@ class Adviser:
         self.players = {player.id: player for player in feed.elements}
         self.next = feed.upcoming_gameweeks(now)[0]
         self.owned = frozenset(team.selling_prices)
+        self.chosen_captain: int | None = None  # the owner's pick, if he made one
         self.results = [
             match
             for match in fixtures
@@ -220,7 +221,19 @@ class Adviser:
         close = gap <= self.config.captain_tie + 1e-9
         if close and self._ownership([second]) < self._ownership([first]):
             first, second = second, first
+        chosen = self.chosen_captain
+        if chosen in likely and chosen != first:
+            first, second = chosen, first
         return Plan(list(transfers), None, starting, bench, first, second)
+
+    def captain_note(self, plan: Plan) -> str:
+        """What to say about the owner's own captain pick, if he made one."""
+        if self.chosen_captain is None:
+            return ""
+        name = self.players[self.chosen_captain].web_name
+        if plan.captain == self.chosen_captain:
+            return f"{name} is my own pick for GW{self.next.id}"
+        return f"{name} was my pick, but he is not in the lineup or not likely to start"
 
     def check(self, plan: Plan) -> Verdict:
         return check_plan(self.feed, self.team, plan, self.limits, self.now, self.chips_played)

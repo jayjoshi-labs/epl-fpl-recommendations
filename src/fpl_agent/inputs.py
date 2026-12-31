@@ -163,6 +163,19 @@ def load_watchlist(path: Path, feed: Bootstrap) -> list[WatchedMove]:
     ]
 
 
+class CaptainFile(InputModel):
+    gameweek: int
+    captain: PlayerName
+
+
+def load_captain(path: Path, feed: Bootstrap, gameweek: int) -> int | None:
+    """The owner's own captain, if he chose one for this gameweek."""
+    if not path.exists():
+        return None
+    typed = _load(path, CaptainFile)
+    return find_player(feed, typed.captain).id if typed.gameweek == gameweek else None
+
+
 class ComparedLine(InputModel):
     player: PlayerName
     note: str
