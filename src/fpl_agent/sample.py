@@ -16,7 +16,7 @@ SAMPLE_TEAM_ID = 1
 SAMPLE_LIMITS = Limits(6, 5, ("points hit", "chip", "selling Player165"))
 SAMPLE_PROJECTION_LIMITS = ProjectionLimits(6, 5, 2, [["Model A", "Model A Writer"]], 1.5)
 
-SAMPLE_ADVICE_LIMITS = AdviceLimits(2, 0.3, 0.75, 0.5, 2)
+SAMPLE_ADVICE_LIMITS = AdviceLimits(2, 0.3, 0.75, 0.5, 2, 0.5, 0.3)
 
 
 def _respond(request: httpx.Request) -> httpx.Response:

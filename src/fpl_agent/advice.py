@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 
 from .models import Bootstrap, ChipPlay, Fixture, Player, format_price
-from .projections import ProjectionSet
+from .projections import FPL_SOURCE, ProjectionSet
 from .rules import (
     CLUB_LIMIT,
     HIT_POINTS,
@@ -30,6 +30,7 @@ FORMATIONS = [
     for m in range(LINEUP_MIN["MID"], LINEUP_MAX["MID"] + 1)
     if LINEUP_MIN["FWD"] <= LINEUP_SIZE - 1 - d - m <= LINEUP_MAX["FWD"]
 ]
+MIN_MATCHES = 5  # a club needs this many results before its goals say much
 BEAM = 20  # partial transfer plans kept at each step
 BAN_YELLOWS, BAN_LAST_GAMEWEEK = 5, 19  # five bookings by the 19th match is a one-match ban
 
@@ -43,6 +44,8 @@ class AdviceLimits:
     min_start_chance: float
     transfer_tie: float
     starters_out_for_hit: int
+    opponent_weight: float
+    opponent_limit: float
 
 
 @dataclass(frozen=True)
@@ -99,6 +102,13 @@ class Adviser:
         self.players = {player.id: player for player in feed.elements}
         self.next = feed.upcoming_gameweeks(now)[0]
         self.owned = frozenset(team.selling_prices)
+        self.results = [
+            match
+            for match in fixtures
+            if (match.finished or match.finished_provisional)
+            and match.team_h_score is not None
+            and match.team_a_score is not None
+        ]
 
     def points(self, player_id: int, gameweek: int) -> float:
         """Projected points. Someone ruled out scores 0 next, whatever a source says."""
@@ -118,6 +128,54 @@ class Adviser:
         if week.minutes is None:
             return chance / 100
         return min(chance / 100, week.minutes / (90 * week.matches), 1.0)
+
+    def opponent_factor(self, player_id: int) -> float:
+        """How much the next opponent and venue should move a projection that ignores them.
+
+        Attackers gain when the opponent concedes a lot, defenders when it scores little. Both are
+        measured against the average goals for that venue. 1.0 means no change.
+        """
+        player = self.players[player_id]
+        week = self.projections.players[player_id][self.next.id]
+        matches = self.matches(player_id, self.next.id)
+        if not matches or not self.results or not set(week.by_source) <= {FPL_SOURCE}:
+            return 1.0
+        home = sum(match.team_h_score for match in self.results) / len(self.results)
+        away = sum(match.team_a_score for match in self.results) / len(self.results)
+        average = (home + away) / 2
+        if not average:
+            return 1.0
+        changes = []
+        for match in matches:
+            at_home = match.team_h == player.team
+            rival = match.team_a if at_home else match.team_h
+            goals = [
+                (m.team_h_score, m.team_a_score)
+                if m.team_h == rival
+                else (m.team_a_score, m.team_h_score)
+                for m in self.results
+                if rival in (m.team_h, m.team_a)
+            ]
+            if len(goals) < MIN_MATCHES:
+                changes.append(0.0)
+                continue
+            if player.position in ("MID", "FWD"):
+                conceded = sum(against for _, against in goals) / len(goals)
+                change = conceded * (home if at_home else away) / average**2 - 1
+            else:
+                scored = sum(made for made, _ in goals) / len(goals)
+                change = 1 - scored * (away if at_home else home) / average**2
+            most = self.config.opponent_limit
+            changes.append(max(-most, min(most, change * self.config.opponent_weight)))
+        return 1 + sum(changes) / len(changes)
+
+    def captain_score(self, player_id: int) -> float:
+        """Projected points, times the chance to start, with the opponent counted."""
+        return (
+            self.points(player_id, self.next.id)
+            * self.start_chance(player_id)
+            * self.opponent_factor(player_id)
+        )
 
     def best_eleven(self, squad: Iterable[int], gameweek: int) -> list[int]:
         ranked: dict[str, list[int]] = {position: [] for position in LINEUP_MIN}
@@ -154,10 +212,12 @@ class Adviser:
         )
         likely = [i for i in starting if self.start_chance(i) >= self.config.min_start_chance]
         ranked = sorted(
-            likely if len(likely) >= 2 else starting, key=lambda item: (-adjusted(item), item)
+            likely if len(likely) >= 2 else starting,
+            key=lambda item: (-self.captain_score(item), item),
         )
         first, second = ranked[:2]
-        close = adjusted(first) - adjusted(second) <= self.config.captain_tie + 1e-9
+        gap = self.captain_score(first) - self.captain_score(second)
+        close = gap <= self.config.captain_tie + 1e-9
         if close and self._ownership([second]) < self._ownership([first]):
             first, second = second, first
         return Plan(list(transfers), None, starting, bench, first, second)

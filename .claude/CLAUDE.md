@@ -75,6 +75,8 @@ Default is none. Suggest one only under the exception in `config.yaml`, and show
 ### Captain
 
 - Highest projected score, adjusted for minutes risk
+- When FPL is the only source, also adjust for the opponent and venue. FPL's `ep_next` is recent form
+  cut for injury doubt, so it ignores both. The weight is in `config.yaml`
 - If the top two are within 0.3 points, take the lower-owned player
 - The vice-captain must be likely to start
 

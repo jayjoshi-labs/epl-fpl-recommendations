@@ -340,3 +340,85 @@ def test_comparison_for_another_gameweek_is_skipped(tmp_path):
     assert load_comparison(path, FEED, 19).notes == [(18, "C")]
     assert load_comparison(path, FEED, 20) is None
     assert load_comparison(tmp_path / "none.yaml", FEED, 19) is None
+
+
+def with_results(points, scored=1, conceded=1, home=True, played=6, source="FPL", position=4):
+    """Player 165 meets club X next. Every other result is 1-1, so the average is close to 1."""
+    subject = adviser(players={165: {"ep_next": points}})
+    club = subject.players[165].team
+    rival = next(team.id for team in FEED.teams if team.id != club)
+    others = [team.id for team in FEED.teams if team.id not in (club, rival)]
+    base = FIXTURES[0].model_copy(
+        update={"event": 1, "finished": True, "team_h_score": 1, "team_a_score": 1}
+    )
+    plain = {"team_h": others[0], "team_a": others[1]}
+    results = [base.model_copy(update=plain) for _ in range(1000)]
+    results += [
+        base.model_copy(
+            update={
+                "team_h": rival,
+                "team_a": others[2],
+                "team_h_score": scored,
+                "team_a_score": conceded,
+            }
+        )
+        for _ in range(played)
+    ]
+    ahead = base.model_copy(
+        update={
+            "event": 19,
+            "finished": False,
+            "finished_provisional": False,
+            "team_h": club if home else rival,
+            "team_a": rival if home else club,
+            "team_h_score": None,
+            "team_a_score": None,
+        }
+    )
+    subject.fixtures = [*results, ahead]
+    subject.results = results
+    subject.players[165] = subject.players[165].model_copy(update={"element_type": position})
+    week = subject.projections.players[165][19]
+    subject.projections.players[165][19] = replace(week, by_source={source: points})
+    return subject
+
+
+@pytest.mark.parametrize(
+    ("position", "scored", "conceded", "factor"),
+    [
+        (4, 1, 1, 1.0),
+        (4, 1, 1.4, 1.2),  # 40% more conceded, at half weight
+        (3, 1, 0.6, 0.8),
+        (4, 1, 3, 1.3),  # held at the limit
+        (4, 1, 0, 0.7),
+        (4, 3, 1, 1.0),  # an attacker does not care what the opponent scores
+        (2, 1.4, 1, 0.8),
+        (1, 0.6, 1, 1.2),
+        (2, 1, 3, 1.0),
+    ],
+)
+def test_opponent_moves_a_form_only_projection(position, scored, conceded, factor):
+    subject = with_results(5.0, scored, conceded, position=position)
+    assert subject.opponent_factor(165) == pytest.approx(factor, abs=0.01)
+
+
+def test_home_matches_count_for_more_when_home_sides_score_more():
+    at_home, away = with_results(5.0), with_results(5.0, home=False)
+    for subject in (at_home, away):
+        subject.results = [m.model_copy(update={"team_h_score": 1.5}) for m in subject.results]
+    assert at_home.opponent_factor(165) > away.opponent_factor(165)
+
+
+def test_opponent_is_not_counted_twice_or_on_thin_evidence():
+    assert with_results(5.0, conceded=3, source="Solio").opponent_factor(165) == 1.0
+    assert with_results(5.0, conceded=3, played=4).opponent_factor(165) == 1.0
+    assert with_results(5.0, conceded=3, played=5).opponent_factor(165) > 1.2
+
+
+def test_opponent_can_change_the_captain():
+    scores = {165: 6.0, 149: 5.0}
+    subject = adviser(scores)
+    assert subject.plan().captain == 165
+    subject.opponent_factor = lambda item: {165: 0.7, 149: 1.2}.get(item, 1.0)
+    assert subject.plan().captain == 149
+    assert subject.points(165, 19) == 6.0  # the lineup and transfers still use plain points

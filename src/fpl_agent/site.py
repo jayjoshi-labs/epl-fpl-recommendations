@@ -260,6 +260,14 @@ def render(
     if advice.gain:
         tiles[3] = (f"+{advice.gain:.1f}", "points gained over holding")
 
+    chosen = ""
+    if form_only(adviser, advice):
+        ranked = sorted(plan.starting, key=lambda item: -adviser.captain_score(item))[:4]
+        listed = ", ".join(
+            f"{escape(players[item].web_name)} {adviser.captain_score(item):.1f}" for item in ranked
+        )
+        chosen = f"<p>Captain scores with the opponent counted: {listed}.</p>"
+
     parts = [
         f"{DEFS}<nav><b>{label}</b>"
         + "".join(
@@ -279,7 +287,7 @@ def render(
         f"<h2>{escape(captain.web_name)} is captain</h2>"
         f"<p>{escape(_fixture_text(adviser, plan.captain, gameweek))}, projected for "
         f"{scores[plan.captain]:.1f} points before doubling. "
-        f"{escape(players[plan.vice_captain].web_name)} is vice-captain.</p>"
+        f"{escape(players[plan.vice_captain].web_name)} is vice-captain.</p>{chosen}"
         f"<p>Main risk: {escape(advice.risk[:1].lower() + advice.risk[1:])}.</p>"
         '<div class="tiles">'
         + "".join(f'<div><span class="big">{big}</span>{text}</div>' for big, text in tiles)
