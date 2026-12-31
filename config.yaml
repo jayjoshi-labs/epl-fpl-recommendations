@@ -22,9 +22,9 @@ projections:
 captain:
   tie_margin_points: 0.3     # within this, take the lower-owned player
   min_start_chance: 0.75     # captain and vice-captain must be at least this likely to start
-  # FPL's own projection ignores the opponent, so the captain pick adjusts it. A side that concedes
-  # 20% more than average lifts an attacker by 20% of this weight. Other sources are left alone
-  opponent_weight: 0.5
+  # Off since 31 Dec 2026: Jay does not want the opponent counted for now. 0.5 turns it back on, so a
+  # side that concedes 20% more than average lifts an attacker by 10%. Only used if FPL is alone
+  opponent_weight: 0
   opponent_limit: 0.3        # the most it can add or take away, as a share of the projection
 
 plan_changes:

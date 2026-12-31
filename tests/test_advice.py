@@ -422,3 +422,10 @@ def test_opponent_can_change_the_captain():
     subject.opponent_factor = lambda item: {165: 0.7, 149: 1.2}.get(item, 1.0)
     assert subject.plan().captain == 149
     assert subject.points(165, 19) == 6.0  # the lineup and transfers still use plain points
+
+
+def test_opponent_weight_of_zero_turns_the_adjustment_off():
+    subject = with_results(5.0, conceded=3)
+    subject.config = replace(subject.config, opponent_weight=0)
+    assert subject.opponent_factor(165) == 1.0
+    assert "opponent counted" not in site.render(subject, subject.recommend(), NOW)

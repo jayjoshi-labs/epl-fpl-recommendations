@@ -261,7 +261,7 @@ def render(
         tiles[3] = (f"+{advice.gain:.1f}", "points gained over holding")
 
     chosen = ""
-    if form_only(adviser, advice):
+    if adviser.config.opponent_weight and form_only(adviser, advice):
         ranked = sorted(plan.starting, key=lambda item: -adviser.captain_score(item))[:4]
         listed = ", ".join(
             f"{escape(players[item].web_name)} {adviser.captain_score(item):.1f}" for item in ranked

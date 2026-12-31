@@ -371,7 +371,7 @@ def advice_text(adviser: Adviser, advice: Advice, as_of: datetime) -> str:
     for position in POSITIONS.values():
         group = [name(i) for i in plan.starting if players[i].position == position]
         lines.append(f"  {position}: {', '.join(group)}")
-    if site.form_only(adviser, advice):
+    if adviser.config.opponent_weight and site.form_only(adviser, advice):
         ranked = sorted(plan.starting, key=lambda item: -adviser.captain_score(item))[:4]
         listed = [f"{players[i].web_name} {adviser.captain_score(i):.1f}" for i in ranked]
         lines.append(f"  Captain scores with the opponent counted: {', '.join(listed)}")
