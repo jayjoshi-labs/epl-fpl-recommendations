@@ -8,7 +8,7 @@ import pytest
 from fpl_agent import cli, sample, settings, site
 from fpl_agent.advice import Adviser, WatchedMove
 from fpl_agent.compare import Comparison, compared, rate
-from fpl_agent.inputs import load_comparison, load_team
+from fpl_agent.inputs import load_captain, load_comparison, load_team
 from fpl_agent.models import Bootstrap, Fixture, PlayerSummary
 from fpl_agent.projections import Projection, combine
 from fpl_agent.rules import CLUB_LIMIT
@@ -429,3 +429,30 @@ def test_opponent_weight_of_zero_turns_the_adjustment_off():
     subject.config = replace(subject.config, opponent_weight=0)
     assert subject.opponent_factor(165) == 1.0
     assert "opponent counted" not in site.render(subject, subject.recommend(), NOW)
+
+
+def test_chosen_captain_replaces_the_rule_and_its_pick_becomes_vice():
+    subject = adviser({165: 9.0, 149: 5.0})
+    subject.chosen_captain = 149
+    advice = subject.recommend()
+    assert (advice.plan.captain, advice.plan.vice_captain) == (149, 165)
+    assert advice.verdict.ok
+    name = subject.players[149].web_name
+    assert f"{name} is my own pick for GW19" in site.render(subject, advice, NOW)
+
+
+@pytest.mark.parametrize("problem", [{"status": "i"}, {"chance_of_playing_next_round": 50}])
+def test_chosen_captain_is_ignored_if_unlikely_to_start(problem):
+    subject = adviser({165: 9.0, 149: 5.0}, players={149: problem})
+    subject.chosen_captain = 149
+    advice = subject.recommend()
+    assert advice.plan.captain == 165
+    assert "was my pick, but" in subject.captain_note(advice.plan)
+
+
+def test_chosen_captain_lasts_one_gameweek(tmp_path):
+    path = tmp_path / "captain.yaml"
+    path.write_text("{gameweek: 19, captain: Player018}")
+    assert load_captain(path, FEED, 19) == 18
+    assert load_captain(path, FEED, 20) is None
+    assert load_captain(tmp_path / "none.yaml", FEED, 19) is None

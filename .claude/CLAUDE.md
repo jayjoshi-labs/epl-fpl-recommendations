@@ -77,6 +77,8 @@ Default is none. Suggest one only under the exception in `config.yaml`, and show
 - Highest projected score, adjusted for minutes risk
 - Do not count the opponent for now. Jay turned this off on 31 Dec 2026 and wants to look at it again
   in a few weeks. The code is kept: see `opponent_weight` in `config.yaml`
+- Jay can name his own captain for one gameweek in `captain.yaml`. It overrides the rule for that
+  gameweek only. Set it only when Jay says so
 - If the top two are within 0.3 points, take the lower-owned player
 - The vice-captain must be likely to start
 

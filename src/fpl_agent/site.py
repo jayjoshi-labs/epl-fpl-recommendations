@@ -268,6 +268,9 @@ def render(
         )
         chosen = f"<p>Captain scores with the opponent counted: {listed}.</p>"
 
+    if note := adviser.captain_note(plan):
+        chosen += f"<p>{escape(note)}.</p>"
+
     parts = [
         f"{DEFS}<nav><b>{label}</b>"
         + "".join(
