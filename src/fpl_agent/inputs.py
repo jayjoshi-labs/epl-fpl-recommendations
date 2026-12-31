@@ -22,6 +22,7 @@ from pydantic import (
 )
 
 from .advice import WatchedMove
+from .compare import Comparison
 from .models import SQUAD_SIZE, Bootstrap, Player
 from .projections import FPL_SOURCE, Projection
 from .rules import Plan, TeamState, Transfer, selling_price, simplify_name
@@ -160,6 +161,29 @@ def load_watchlist(path: Path, feed: Bootstrap) -> list[WatchedMove]:
         )
         for line in lines
     ]
+
+
+class ComparedLine(InputModel):
+    player: PlayerName
+    note: str
+
+
+class ComparisonFile(InputModel):
+    gameweek: int
+    title: str
+    verdict: str
+    players: list[ComparedLine]
+
+
+def load_comparison(path: Path, feed: Bootstrap, gameweek: int) -> Comparison | None:
+    """An optional written comparison. One for another gameweek is out of date, so it is skipped."""
+    if not path.exists():
+        return None
+    typed = _load(path, ComparisonFile)
+    if typed.gameweek != gameweek:
+        return None
+    notes = [(find_player(feed, line.player).id, line.note) for line in typed.players]
+    return Comparison(typed.title, typed.verdict, notes)
 
 
 def load_projections(path: Path, feed: Bootstrap) -> list[Projection]:

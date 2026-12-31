@@ -4,12 +4,15 @@ The page is public. It shows the team and the advice, and never the owner's name
 details or FPL team ID. Projections are shown combined, not per outside source.
 """
 
+from collections.abc import Sequence
 from datetime import datetime
 from html import escape
 from zoneinfo import ZoneInfo
 
 from .advice import Advice, Adviser
+from .compare import RECENT, Compared, Comparison
 from .models import POSITIONS, format_price
+from .projections import FPL_SOURCE
 from .rules import Transfer
 from .scene import PITCH, STADIUM
 from .shirts import BOOKING, CLUBS, DEFS, GLOVE, UNKNOWN, fitness, shirt
@@ -128,6 +131,19 @@ grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
 .swap strong{font:800 1.45rem/1 "Barlow Condensed",Impact,sans-serif}
 .watch .big{font-size:2.6rem;color:#14783a}.watch .down{color:#c9371f}
 .watch p{margin:12px 0 0}.now{border-top:2px solid #ffd9bd;padding-top:12px}
+.compare{background:#0f5472;color:#fff}.compare>p{max-width:1080px;font-size:1.1875rem}
+.versus{list-style:none;padding:0;display:grid;gap:18px;margin-top:26px;
+grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.versus li{background:#fff;color:#10212b;border-radius:22px;padding:22px}
+.versus .kit{width:92px;margin:auto}.versus h3{font-size:2rem;text-align:center;margin-top:6px}
+.versus h3+p{text-align:center;margin:4px 0 14px}
+.rate{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;margin:8px 0}
+.rate span{flex:0 0 100%;font-size:.9375rem}.rate i{height:22px;background:#c9371f;
+border-radius:0 7px 7px 0}.rate+.rate i{background:#0f5472}
+.versus dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:16px 0}
+.versus dd{margin:0;font-weight:600;text-align:right}
+.run{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center;
+font-size:.875rem}.run .f{padding:6px 0;font-size:.75rem}
 table{border-collapse:collapse;width:100%;margin-top:18px}
 th{text-align:left;font-weight:600;padding:8px 6px}
 td{padding:7px 6px;border-top:1px solid #d9e1e5}
@@ -183,7 +199,21 @@ def moves_text(adviser: Adviser, transfers: list[Transfer]) -> str:
     return ", ".join(f"{names[t.out].web_name} to {names[t.into].web_name}" for t in transfers)
 
 
-def render(adviser: Adviser, advice: Advice, data_time: datetime, sample: bool = False) -> str:
+def form_only(adviser: Adviser, advice: Advice) -> bool:
+    """True if FPL is the only source. Its projection is recent form, cut for injury doubt."""
+    ids = [*advice.plan.starting, *advice.plan.bench]
+    weeks = [adviser.projections.players[item][advice.gameweek] for item in ids]
+    return all(set(week.by_source) <= {FPL_SOURCE} for week in weeks)
+
+
+def render(
+    adviser: Adviser,
+    advice: Advice,
+    data_time: datetime,
+    sample: bool = False,
+    comparison: Comparison | None = None,
+    compared: Sequence[Compared] = (),
+) -> str:
     plan, verdict, players = advice.plan, advice.verdict, adviser.players
     gameweek = advice.gameweek
     clubs = {team.id: team.short_name for team in adviser.feed.teams}
@@ -234,8 +264,8 @@ def render(adviser: Adviser, advice: Advice, data_time: datetime, sample: bool =
         f"{DEFS}<nav><b>{label}</b>"
         + "".join(
             f'<a href="#{name.lower()}">{name}</a>'
-            for name in ("Team", "Points", "Moves", "Fixtures", "Keepers")
-            if name != "Moves" or advice.watch
+            for name in ("Team", "Points", "Moves", "Compare", "Fixtures", "Keepers")
+            if (name != "Moves" or advice.watch) and (name != "Compare" or comparison)
         )
         + "</nav>",
         f'<header class="hero">{STADIUM}<div>'
@@ -277,6 +307,8 @@ def render(adviser: Adviser, advice: Advice, data_time: datetime, sample: bool =
     parts.append("</section>" + _points_chart(adviser, advice, clubs, scores))
     if advice.watch:
         parts.append(_watch_list(adviser, advice, clubs))
+    if comparison:
+        parts.append(_comparison(adviser, comparison, compared, clubs))
     parts += [_fixture_table(adviser, advice, clubs), _keeper_chart(adviser, advice, clubs)]
     parts.append(
         f"</main><footer><p>Data from {eastern(data_time)}. Unofficial and not connected to the "
@@ -356,9 +388,15 @@ def _points_chart(
             f'<div class="bar">{shirt(clubs[player.team])}'
             f"<span>{escape(player.web_name)}</span><div>{bar}{text}</div></div>"
         )
+    warning = (
+        " These come from FPL alone and follow recent form. They ignore the opponent, so treat "
+        "them as a rough guide."
+        if form_only(adviser, advice)
+        else ""
+    )
     return (
         '<section class="points" id="points"><h2>Where the points should come from</h2>'
-        f"<p>Projected points for GW{advice.gameweek}. The captain counts twice.</p>"
+        f"<p>Projected points for GW{advice.gameweek}. The captain counts twice.{warning}</p>"
         f"{bars}</section>"
     )
 
@@ -374,6 +412,7 @@ def _watch_list(adviser: Adviser, advice: Advice, clubs: dict[int, str]) -> str:
         player = adviser.players[player_id]
         return f"<div>{shirt(clubs[player.team])}<strong>{escape(player.web_name)}</strong></div>"
 
+    basis = ", on recent form only" if form_only(adviser, advice) else ""
     for item in advice.watch:
         status = [*item.problems, *(f"Wait for {text}" for text in item.waits)]
         change = ""
@@ -381,7 +420,7 @@ def _watch_list(adviser: Adviser, advice: Advice, clubs: dict[int, str]) -> str:
             down = " down" if item.next_points_change < 0 else ""
             change = (
                 f'<p><span class="big{down}">{item.next_points_change:+.1f}</span> '
-                f"projected points in GW{advice.gameweek}</p>"
+                f"projected points in GW{advice.gameweek}{basis}</p>"
             )
         rows.append(
             f'<li><div class="swap">{side(item.move.out)}{arrow}{side(item.move.into)}</div>'
@@ -391,6 +430,48 @@ def _watch_list(adviser: Adviser, advice: Advice, clubs: dict[int, str]) -> str:
     return (
         '<section class="moves" id="moves"><h2>Moves being watched</h2>'
         f'<p>Ideas, not recommendations.</p><ul class="watch">{"".join(rows)}</ul></section>'
+    )
+
+
+def _comparison(
+    adviser: Adviser, comparison: Comparison, compared: Sequence[Compared], clubs: dict[int, str]
+) -> str:
+    owned = adviser.team.selling_prices
+    longest = max(0.01, *(max(item.season_rate, item.recent_rate) for item in compared))
+    cards = ""
+    for item in compared:
+        player = item.player
+        mine = ", in my team" if player.id in owned else ""
+        bars = "".join(
+            f'<p class="rate"><span>{name}</span><i style="width:{70 * value / longest:.0f}%"></i>'
+            f"<b>{value:.2f}</b></p>"
+            for name, value in (
+                (f"Last {RECENT} matches", item.recent_rate),
+                ("Season", item.season_rate),
+            )
+        )
+        facts = [
+            ("Points", player.total_points),
+            ("Goals, assists", f"{player.goals_scored}, {player.assists}"),
+            ("Expected goals", f"{player.expected_goals:.1f}"),
+            ("Takes penalties", "Yes" if player.penalties_order == 1 else "Not first"),
+            ("Owned by", f"{player.selected_by_percent:.1f}%"),
+        ]
+        weeks = "".join(
+            f"<div>GW{week}{_chips(adviser, player.id, week)}</div>"
+            for week in adviser.projections.gameweeks
+        )
+        cards += (
+            f"<li>{shirt(clubs[player.team])}<h3>{escape(player.web_name)}</h3>"
+            f"<p>{format_price(player.now_cost)}{mine}</p>{bars}<dl>"
+            + "".join(f"<dt>{name}</dt><dd>{value}</dd>" for name, value in facts)
+            + f'</dl><div class="run">{weeks}</div><p>{escape(item.note)}</p></li>'
+        )
+    return (
+        f'<section class="compare" id="compare"><h2>{escape(comparison.title)}</h2>'
+        f"<p>{escape(comparison.verdict)}</p>"
+        "<p>Bars show expected goals plus assists for every 90 minutes played.</p>"
+        f'<ul class="versus">{cards}</ul></section>'
     )
 
 

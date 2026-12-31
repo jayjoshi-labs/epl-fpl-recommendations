@@ -17,7 +17,15 @@ from zoneinfo import ZoneInfo
 from . import sample, settings, site
 from .advice import Advice, Adviser
 from .client import FeedError, FplClient, check_fixtures
-from .inputs import load_moves, load_plan, load_projections, load_team, load_watchlist
+from .compare import compared
+from .inputs import (
+    load_comparison,
+    load_moves,
+    load_plan,
+    load_projections,
+    load_team,
+    load_watchlist,
+)
 from .models import POSITIONS, Bootstrap, EntryHistory, Picks, Player, format_price
 from .projections import ProjectionLimits, combine
 from .rules import CHIPS, Limits, Plan, TeamState, Verdict, check_plan
@@ -85,7 +93,16 @@ def main(argv: list[str] | None = None) -> int:
                     print("\nPage not written, because a check failed")
                 elif args.publish:
                     page = Path("sample-page.html") if args.sample else PAGE
-                    page.write_text(site.render(adviser, advice, as_of, args.sample), "utf-8")
+                    comparison = load_comparison(
+                        watchlist.with_name("comparison.yaml"), adviser.feed, advice.gameweek
+                    )
+                    players = []
+                    for player_id, note in comparison.notes if comparison else ():
+                        summary = client.player_summary(player_id)
+                        summary.require_fresh(limits.max_age_hours, now)
+                        players.append(compared(adviser.players[player_id], summary.data, note))
+                    html = site.render(adviser, advice, as_of, args.sample, comparison, players)
+                    page.write_text(html, "utf-8")
                     print(f"\nPage written to {page}")
                 return 0 if advice.verdict.ok else 1
             text, passed = check_report(client, team_id, now, limits, folder)

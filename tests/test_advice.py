@@ -7,8 +7,9 @@ import pytest
 
 from fpl_agent import cli, sample, settings, site
 from fpl_agent.advice import Adviser, WatchedMove
-from fpl_agent.inputs import load_team
-from fpl_agent.models import Bootstrap, Fixture
+from fpl_agent.compare import Comparison, compared, rate
+from fpl_agent.inputs import load_comparison, load_team
+from fpl_agent.models import Bootstrap, Fixture, PlayerSummary
 from fpl_agent.projections import Projection, combine
 from fpl_agent.rules import CLUB_LIMIT
 from fpl_agent.shirts import CLUBS
@@ -303,3 +304,39 @@ def test_sample_page(monkeypatch, tmp_path):
     page = (tmp_path / "sample-page.html").read_text()
     assert "Sample page, made-up players" in page
     assert "Player050 to Player063" in page
+
+
+def test_comparison_uses_season_and_recent_rates():
+    subject = adviser()
+    player = subject.players[100].model_copy(
+        update={"expected_goals": 3.0, "expected_assists": 1.0, "minutes": 720}
+    )
+    raw = json.loads((sample.SAMPLES / "element-summary-1.json").read_text())
+    base = raw["history"][0]
+    raw["history"] = [
+        base
+        | {
+            "round": week,
+            "kickoff_time": f"2029-09-{week:02}T12:00:00Z",
+            "minutes": 90,
+            "expected_goals": "9" if week == 1 else "0.5",  # the oldest match is left out
+            "expected_assists": "0.25",
+        }
+        for week in range(1, 10)
+    ]
+    item = compared(player, PlayerSummary.model_validate(raw), "Good <run>")
+    assert (item.season_rate, item.recent_rate) == (0.5, 0.75)
+    assert rate(1, 1, 0) == 0
+
+    choice = Comparison("One or two?", "One", [(100, "Good <run>")])
+    page = site.render(subject, subject.recommend(), NOW, False, choice, [item])
+    assert 'id="compare"' in page and "Good &lt;run&gt;" in page and "0.75" in page
+    assert 'href="#compare"' not in site.render(subject, subject.recommend(), NOW)
+
+
+def test_comparison_for_another_gameweek_is_skipped(tmp_path):
+    path = tmp_path / "comparison.yaml"
+    path.write_text("{gameweek: 19, title: A, verdict: B, players: [{player: Player018, note: C}]}")
+    assert load_comparison(path, FEED, 19).notes == [(18, "C")]
+    assert load_comparison(path, FEED, 20) is None
+    assert load_comparison(tmp_path / "none.yaml", FEED, 19) is None

@@ -61,7 +61,12 @@ class Player(FeedModel):
     chance_of_playing_next_round: Percent | None
     form: Number
     ep_next: Number | None
+    total_points: int
+    goals_scored: int = Field(ge=0)
+    assists: int = Field(ge=0)
+    penalties_order: int | None  # 1 takes them
     expected_goals: Number
+    expected_assists: Number
     selected_by_percent: Number
     minutes: int = Field(ge=0)
     yellow_cards: int = Field(ge=0)
