@@ -78,6 +78,9 @@ Default is none. Suggest one only under the exception in `config.yaml`, and show
 - Highest projected score, adjusted for minutes risk
 - Pick the captain on recent form for now, without the opponent. Jay turned the opponent off on 31 Dec
   2026 and wants to look at it again in a few weeks: `count_opponent` in `config.yaml`
+- Jay asked on 1 Jan 2027 to test recent form against the match model for a few weeks and then
+  say which is better. `fpl-agent models` saves both models' picks in `model_test.json` before each
+  deadline. Commit it each time
 - Jay can name his own captain, starters and bench for one gameweek in `my_choices.yaml`. They
   override the arithmetic for that gameweek only. Set them only when Jay says so
 - If the top two are within 0.3 points, take the lower-owned player

@@ -193,6 +193,19 @@ class PlayerMatch(FeedModel):
     expected_assists: Number
 
 
+class LiveStats(FeedModel):
+    total_points: int
+
+
+class LivePlayer(FeedModel):
+    id: int
+    stats: LiveStats
+
+
+class LiveGameweek(FeedModel):
+    elements: list[LivePlayer] = Field(min_length=1)
+
+
 class PlayerSummary(FeedModel):
     fixtures: list[PlayerFixture]
     history: list[PlayerMatch]

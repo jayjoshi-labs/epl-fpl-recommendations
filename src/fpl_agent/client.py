@@ -13,7 +13,15 @@ from datetime import UTC, datetime, timedelta
 import httpx
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
-from .models import Bootstrap, EntryHistory, Fixture, Picks, PlayerSummary, TransferRecord
+from .models import (
+    Bootstrap,
+    EntryHistory,
+    Fixture,
+    LiveGameweek,
+    Picks,
+    PlayerSummary,
+    TransferRecord,
+)
 
 BASE_URL = "https://fantasy.premierleague.com/api/"
 RETRY_STATUSES = {429, 500, 502, 503, 504}
@@ -74,6 +82,9 @@ class FplClient:
 
     def player_summary(self, player_id: int) -> Fetched[PlayerSummary]:
         return self._get(f"element-summary/{_positive(player_id)}/", PlayerSummary)
+
+    def gameweek_points(self, gameweek: int) -> Fetched[LiveGameweek]:
+        return self._get(f"event/{_positive(gameweek)}/live/", LiveGameweek)
 
     def entry_history(self, team_id: int) -> Fetched[EntryHistory]:
         return self._get(f"entry/{_positive(team_id)}/history/", EntryHistory)

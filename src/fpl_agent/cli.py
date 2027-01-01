@@ -5,16 +5,18 @@ fpl-agent team: show the team worked out from FPL's records.
 fpl-agent transfers: list the transfers made for each gameweek.
 fpl-agent check: test a plan against every rule before it is recommended.
 fpl-agent projections: combine projected points and show where they fall short.
+fpl-agent models: save what each model picks for the next gameweek, and score past ones.
 fpl-agent recommend: this week's advice. --publish also writes the web page.
 """
 
 import argparse
 import sys
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import sample, settings, site
+from . import model_test, sample, settings, site
 from .advice import Advice, Adviser
 from .client import FeedError, FplClient, check_fixtures
 from .compare import compared
@@ -33,6 +35,7 @@ from .rules import CHIPS, Limits, Plan, TeamState, Verdict, check_plan
 from .team import BuiltTeam, build_team
 
 PAGE = settings.ROOT / "docs" / "index.html"
+MODEL_LOG = settings.ROOT / "model_test.json"
 EASTERN = ZoneInfo("America/New_York")
 
 
@@ -45,6 +48,7 @@ def main(argv: list[str] | None = None) -> int:
         ("transfers", "list the transfers made for each gameweek"),
         ("check", "check the current team and inputs/plan.yaml against every rule"),
         ("projections", "combine inputs/manual_projections.csv with FPL's own numbers"),
+        ("models", "save each model's picks before the deadline and score past ones"),
         ("recommend", "this week's advice"),
     ):
         command = commands.add_parser(name, help=text)
@@ -80,6 +84,10 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
             if args.command == "transfers":
                 print(transfers_report(client, team_id, now, limits))
+                return 0
+            if args.command == "models":
+                log = Path("sample-model-test.json") if args.sample else MODEL_LOG
+                print(models_report(client, team_id, now, limits, folder, log))
                 return 0
             if args.command == "projections":
                 print(projection_report(client, team_id, now, projection_limits, limits, folder))
@@ -259,6 +267,50 @@ def check_report(
     lines = [f"Data as of {_eastern(bootstrap.as_of)}", ""]
     lines += _verdict_lines(feed, team, plan, verdict)
     return "\n".join(lines), verdict.ok
+
+
+def models_report(
+    client: FplClient,
+    team_id: int | None,
+    now: datetime,
+    limits: Limits,
+    folder: Path,
+    path: Path,
+) -> str:
+    bootstrap, fixtures = client.bootstrap(), client.fixtures()
+    for fetched in (bootstrap, fixtures):
+        fetched.require_fresh(limits.max_age_hours, now)
+    feed = bootstrap.data
+    check_fixtures(feed, fixtures.data)
+    log, lines = model_test.load(path), []
+    try:
+        # Only the list of players matters here, so an older cached team record is fine.
+        _, team, _ = read_team(
+            client, team_id, feed, now, replace(limits, max_age_hours=24 * 7), folder
+        )
+        squad = set(team.selling_prices)
+    except (FeedError, ValueError) as error:
+        squad = set()
+        lines.append(f"No captain saved, because the team could not be read: {error}")
+    oldest = min(bootstrap.as_of, fixtures.as_of)
+    gameweek, entry = model_test.choose(feed, fixtures.data, squad, oldest, now)
+    log[str(gameweek)] = entry
+    model_test.save(path, log)
+
+    names = {player.id: player.web_name for player in feed.elements}
+    lines.append(f"Saved for GW{gameweek}, data as of {_eastern(oldest)}")
+    for name, label in model_test.MODELS.items():
+        pick = entry["picks"][name]
+        lines.append(f"  {label}: captain {names.get(pick['captain'], 'none')}")
+        lines.append(f"    Top {model_test.TOP}: {', '.join(names[i] for i in pick['top'])}")
+    points = {
+        int(week): {
+            p.id: p.stats.total_points for p in client.gameweek_points(int(week)).data.elements
+        }
+        for week in log
+        if model_test.finished(fixtures.data, int(week))
+    }
+    return "\n".join([*lines, "", model_test.report(log, points, feed)])
 
 
 def projection_report(
