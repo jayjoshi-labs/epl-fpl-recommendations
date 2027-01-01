@@ -6,9 +6,9 @@ from datetime import timedelta
 import pytest
 
 from fpl_agent import cli, sample, settings, site
-from fpl_agent.advice import Adviser, WatchedMove
+from fpl_agent.advice import Adviser, Choices, WatchedMove
 from fpl_agent.compare import Comparison, compared, rate
-from fpl_agent.inputs import load_captain, load_comparison, load_team
+from fpl_agent.inputs import InputError, load_choices, load_comparison, load_team
 from fpl_agent.models import Bootstrap, Fixture, PlayerSummary
 from fpl_agent.projections import Projection, combine
 from fpl_agent.rules import CLUB_LIMIT
@@ -342,117 +342,60 @@ def test_comparison_for_another_gameweek_is_skipped(tmp_path):
     assert load_comparison(tmp_path / "none.yaml", FEED, 19) is None
 
 
-def with_results(points, scored=1, conceded=1, home=True, played=6, source="FPL", position=4):
-    """Player 165 meets club X next. Every other result is 1-1, so the average is close to 1."""
-    subject = adviser(players={165: {"ep_next": points}})
-    club = subject.players[165].team
-    rival = next(team.id for team in FEED.teams if team.id != club)
-    others = [team.id for team in FEED.teams if team.id not in (club, rival)]
-    base = FIXTURES[0].model_copy(
-        update={"event": 1, "finished": True, "team_h_score": 1, "team_a_score": 1}
-    )
-    plain = {"team_h": others[0], "team_a": others[1]}
-    results = [base.model_copy(update=plain) for _ in range(1000)]
-    results += [
-        base.model_copy(
-            update={
-                "team_h": rival,
-                "team_a": others[2],
-                "team_h_score": scored,
-                "team_a_score": conceded,
-            }
+def test_captain_uses_recent_form_until_the_opponent_is_turned_on():
+    subject = adviser({165: 5.0, 149: 5.0}, players={165: {"ep_next": 9.0}, 149: {"ep_next": 2.0}})
+    for player, model in ((165, 1.0), (149, 8.0)):
+        week = subject.projections.players[player][19]
+        subject.projections.players[player][19] = replace(
+            week, points=model, by_source={"FPL": model}
         )
-        for _ in range(played)
-    ]
-    ahead = base.model_copy(
-        update={
-            "event": 19,
-            "finished": False,
-            "finished_provisional": False,
-            "team_h": club if home else rival,
-            "team_a": rival if home else club,
-            "team_h_score": None,
-            "team_a_score": None,
-        }
-    )
-    subject.fixtures = [*results, ahead]
-    subject.results = results
-    subject.players[165] = subject.players[165].model_copy(update={"element_type": position})
-    week = subject.projections.players[165][19]
-    subject.projections.players[165][19] = replace(week, by_source={source: points})
-    return subject
-
-
-@pytest.mark.parametrize(
-    ("position", "scored", "conceded", "factor"),
-    [
-        (4, 1, 1, 1.0),
-        (4, 1, 1.4, 1.2),  # 40% more conceded, at half weight
-        (3, 1, 0.6, 0.8),
-        (4, 1, 3, 1.3),  # held at the limit
-        (4, 1, 0, 0.7),
-        (4, 3, 1, 1.0),  # an attacker does not care what the opponent scores
-        (2, 1.4, 1, 0.8),
-        (1, 0.6, 1, 1.2),
-        (2, 1, 3, 1.0),
-    ],
-)
-def test_opponent_moves_a_form_only_projection(position, scored, conceded, factor):
-    subject = with_results(5.0, scored, conceded, position=position)
-    assert subject.opponent_factor(165) == pytest.approx(factor, abs=0.01)
-
-
-def test_home_matches_count_for_more_when_home_sides_score_more():
-    at_home, away = with_results(5.0), with_results(5.0, home=False)
-    for subject in (at_home, away):
-        subject.results = [m.model_copy(update={"team_h_score": 1.5}) for m in subject.results]
-    assert at_home.opponent_factor(165) > away.opponent_factor(165)
-
-
-def test_opponent_is_not_counted_twice_or_on_thin_evidence():
-    assert with_results(5.0, conceded=3, source="Solio").opponent_factor(165) == 1.0
-    assert with_results(5.0, conceded=3, played=4).opponent_factor(165) == 1.0
-    assert with_results(5.0, conceded=3, played=5).opponent_factor(165) > 1.2
-
-
-def test_opponent_can_change_the_captain():
-    scores = {165: 6.0, 149: 5.0}
-    subject = adviser(scores)
+    subject.choices = Choices(start=frozenset({165}))
+    assert subject.captain_score(165) == 9.0
     assert subject.plan().captain == 165
-    subject.opponent_factor = lambda item: {165: 0.7, 149: 1.2}.get(item, 1.0)
+    subject.config = replace(subject.config, captain_counts_opponent=True)
+    assert subject.captain_score(165) == 1.0
     assert subject.plan().captain == 149
-    assert subject.points(165, 19) == 6.0  # the lineup and transfers still use plain points
-
-
-def test_opponent_weight_of_zero_turns_the_adjustment_off():
-    subject = with_results(5.0, conceded=3)
-    subject.config = replace(subject.config, opponent_weight=0)
-    assert subject.opponent_factor(165) == 1.0
-    assert "opponent counted" not in site.render(subject, subject.recommend(), NOW)
 
 
 def test_chosen_captain_replaces_the_rule_and_its_pick_becomes_vice():
     subject = adviser({165: 9.0, 149: 5.0})
-    subject.chosen_captain = 149
+    subject.choices = Choices(149)
     advice = subject.recommend()
     assert (advice.plan.captain, advice.plan.vice_captain) == (149, 165)
     assert advice.verdict.ok
     name = subject.players[149].web_name
-    assert f"{name} is my own pick for GW19" in site.render(subject, advice, NOW)
+    assert f"{name} is my own captain pick for GW19" in site.render(subject, advice, NOW)
 
 
 @pytest.mark.parametrize("problem", [{"status": "i"}, {"chance_of_playing_next_round": 50}])
 def test_chosen_captain_is_ignored_if_unlikely_to_start(problem):
     subject = adviser({165: 9.0, 149: 5.0}, players={149: problem})
-    subject.chosen_captain = 149
+    subject.choices = Choices(149)
     advice = subject.recommend()
     assert advice.plan.captain == 165
-    assert "was my pick, but" in subject.captain_note(advice.plan)
+    assert "was my captain pick, but" in subject.choice_notes(advice.plan)[0]
 
 
-def test_chosen_captain_lasts_one_gameweek(tmp_path):
-    path = tmp_path / "captain.yaml"
-    path.write_text("{gameweek: 19, captain: Player018}")
-    assert load_captain(path, FEED, 19) == 18
-    assert load_captain(path, FEED, 20) is None
-    assert load_captain(tmp_path / "none.yaml", FEED, 19) is None
+def test_chosen_starters_and_bench_are_used_and_the_lineup_stays_valid():
+    low, high = 34, 18  # both defenders
+    subject = adviser({low: 0.1, high: 9.0})
+    assert low not in subject.plan().starting and high in subject.plan().starting
+    subject.choices = Choices(start=frozenset({low}), bench=frozenset({high}))
+    advice = subject.recommend()
+    assert low in advice.plan.starting and high in advice.plan.bench
+    assert advice.verdict.ok
+    subject.players[low] = subject.players[low].model_copy(update={"status": "i"})
+    plan = subject.plan()
+    assert low not in plan.starting
+    assert "could not be used" in subject.choice_notes(plan)[0]
+
+
+def test_choices_last_one_gameweek(tmp_path):
+    path = tmp_path / "my_choices.yaml"
+    path.write_text("{gameweek: 19, captain: Player018, start: [Player034]}")
+    assert load_choices(path, FEED, 19) == Choices(18, frozenset({34}))
+    assert load_choices(path, FEED, 20) == Choices()
+    assert load_choices(tmp_path / "none.yaml", FEED, 19) == Choices()
+    path.write_text("{gameweek: 19, start: [Player034], bench: [Player034]}")
+    with pytest.raises(InputError, match="starting and on the bench"):
+        load_choices(path, FEED, 19)

@@ -47,8 +47,7 @@ def advice_limits(path: Path = ROOT / "config.yaml") -> AdviceLimits:
         min_gain=advice["min_transfer_gain_over_horizon"],
         captain_tie=captain["tie_margin_points"],
         min_start_chance=captain["min_start_chance"],
-        opponent_weight=captain["opponent_weight"],
-        opponent_limit=captain["opponent_limit"],
+        captain_counts_opponent=captain["count_opponent"],
         transfer_tie=config["transfers"]["tie_margin_points"],
         starters_out_for_hit=advice["points_hits"]["starters_out"],
     )

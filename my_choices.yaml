@@ -1,0 +1,6 @@
+# Jay's own picks for one gameweek. They replace the arithmetic for that gameweek only, and never
+# the FPL rules. Anyone ruled out is ignored.
+gameweek: 19
+captain: Haaland
+start: [Evanilson]
+bench: [Van Hecke, Tavernier]

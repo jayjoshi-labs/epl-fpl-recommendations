@@ -19,7 +19,7 @@ from .advice import Advice, Adviser
 from .client import FeedError, FplClient, check_fixtures
 from .compare import compared
 from .inputs import (
-    load_captain,
+    load_choices,
     load_comparison,
     load_moves,
     load_plan,
@@ -354,8 +354,8 @@ def build_advice(client, team_id, now, all_limits, folder, watchlist):
     _, team, history = read_team(client, team_id, feed, now, limits, folder)
     chips = history.chips if history else None
     adviser = Adviser(feed, fixtures.data, team, combined, limits, advice_limits, now, chips)
-    captain_file = watchlist.with_name("captain.yaml")
-    adviser.chosen_captain = load_captain(captain_file, feed, adviser.next.id)
+    choices = watchlist.with_name("my_choices.yaml")
+    adviser.choices = load_choices(choices, feed, adviser.next.id)
     advice = adviser.recommend(load_watchlist(watchlist, feed))
     return adviser, advice, min(bootstrap.as_of, fixtures.as_of)
 
@@ -374,12 +374,7 @@ def advice_text(adviser: Adviser, advice: Advice, as_of: datetime) -> str:
     for position in POSITIONS.values():
         group = [name(i) for i in plan.starting if players[i].position == position]
         lines.append(f"  {position}: {', '.join(group)}")
-    if adviser.config.opponent_weight and site.form_only(adviser, advice):
-        ranked = sorted(plan.starting, key=lambda item: -adviser.captain_score(item))[:4]
-        listed = [f"{players[i].web_name} {adviser.captain_score(i):.1f}" for i in ranked]
-        lines.append(f"  Captain scores with the opponent counted: {', '.join(listed)}")
-    if note := adviser.captain_note(plan):
-        lines.append(f"  Captain: {note}")
+    lines += [f"  {note}" for note in adviser.choice_notes(plan)]
     lines.append(f"  Bench: {', '.join(name(i) for i in plan.bench)}")
     lines.append(
         f"  Free transfers used: {verdict.free_transfers_used} of "

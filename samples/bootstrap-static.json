@@ -393,6 +393,9 @@
    "selected_by_percent": "1.1",
    "minutes": 1001,
    "yellow_cards": 1,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 1,
    "can_select": true
   },
   {
@@ -418,6 +421,9 @@
    "selected_by_percent": "2.1",
    "minutes": 1002,
    "yellow_cards": 2,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 2,
    "can_select": true
   },
   {
@@ -443,6 +449,9 @@
    "selected_by_percent": "3.1",
    "minutes": 1003,
    "yellow_cards": 3,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 3,
    "can_select": true
   },
   {
@@ -468,6 +477,9 @@
    "selected_by_percent": "4.1",
    "minutes": 1004,
    "yellow_cards": 4,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 4,
    "can_select": true
   },
   {
@@ -493,6 +505,9 @@
    "selected_by_percent": "5.1",
    "minutes": 1005,
    "yellow_cards": 0,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 5,
    "can_select": true
   },
   {
@@ -518,6 +533,9 @@
    "selected_by_percent": "6.1",
    "minutes": 1006,
    "yellow_cards": 1,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 6,
    "can_select": true
   },
   {
@@ -543,6 +561,9 @@
    "selected_by_percent": "7.1",
    "minutes": 1007,
    "yellow_cards": 2,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 7,
    "can_select": true
   },
   {
@@ -568,6 +589,9 @@
    "selected_by_percent": "8.1",
    "minutes": 1008,
    "yellow_cards": 3,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 8,
    "can_select": true
   },
   {
@@ -593,6 +617,9 @@
    "selected_by_percent": "9.1",
    "minutes": 1009,
    "yellow_cards": 4,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 9,
    "can_select": true
   },
   {
@@ -618,6 +645,9 @@
    "selected_by_percent": "10.1",
    "minutes": 1010,
    "yellow_cards": 0,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 10,
    "can_select": true
   },
   {
@@ -643,6 +673,9 @@
    "selected_by_percent": "11.1",
    "minutes": 1011,
    "yellow_cards": 1,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 11,
    "can_select": true
   },
   {
@@ -668,6 +701,9 @@
    "selected_by_percent": "12.1",
    "minutes": 1012,
    "yellow_cards": 2,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 12,
    "can_select": true
   },
   {
@@ -693,6 +729,9 @@
    "selected_by_percent": "13.1",
    "minutes": 1013,
    "yellow_cards": 3,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 13,
    "can_select": true
   },
   {
@@ -718,6 +757,9 @@
    "selected_by_percent": "14.1",
    "minutes": 1014,
    "yellow_cards": 4,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 14,
    "can_select": true
   },
   {
@@ -743,6 +785,9 @@
    "selected_by_percent": "15.1",
    "minutes": 1015,
    "yellow_cards": 0,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 15,
    "can_select": true
   },
   {
@@ -768,6 +813,9 @@
    "selected_by_percent": "16.1",
    "minutes": 1016,
    "yellow_cards": 1,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 16,
    "can_select": true
   },
   {
@@ -793,6 +841,9 @@
    "selected_by_percent": "17.1",
    "minutes": 1017,
    "yellow_cards": 2,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 17,
    "can_select": true
   },
   {
@@ -818,6 +869,9 @@
    "selected_by_percent": "18.1",
    "minutes": 1018,
    "yellow_cards": 3,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 18,
    "can_select": true
   },
   {
@@ -843,6 +897,9 @@
    "selected_by_percent": "19.1",
    "minutes": 1019,
    "yellow_cards": 4,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 19,
    "can_select": true
   },
   {
@@ -868,6 +925,9 @@
    "selected_by_percent": "20.1",
    "minutes": 1020,
    "yellow_cards": 0,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 20,
    "can_select": true
   },
   {
@@ -893,6 +953,9 @@
    "selected_by_percent": "21.1",
    "minutes": 1021,
    "yellow_cards": 1,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 21,
    "can_select": true
   },
   {
@@ -918,6 +981,9 @@
    "selected_by_percent": "22.1",
    "minutes": 1022,
    "yellow_cards": 2,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 22,
    "can_select": true
   },
   {
@@ -943,6 +1009,9 @@
    "selected_by_percent": "23.1",
    "minutes": 1023,
    "yellow_cards": 3,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 23,
    "can_select": true
   },
   {
@@ -968,6 +1037,9 @@
    "selected_by_percent": "24.1",
    "minutes": 1024,
    "yellow_cards": 4,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 24,
    "can_select": true
   },
   {
@@ -993,6 +1065,9 @@
    "selected_by_percent": "25.1",
    "minutes": 1025,
    "yellow_cards": 0,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 25,
    "can_select": true
   },
   {
@@ -1018,6 +1093,9 @@
    "selected_by_percent": "26.1",
    "minutes": 1026,
    "yellow_cards": 1,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 26,
    "can_select": true
   },
   {
@@ -1043,6 +1121,9 @@
    "selected_by_percent": "27.1",
    "minutes": 1027,
    "yellow_cards": 2,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 27,
    "can_select": true
   },
   {
@@ -1068,6 +1149,9 @@
    "selected_by_percent": "28.1",
    "minutes": 1028,
    "yellow_cards": 3,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 28,
    "can_select": true
   },
   {
@@ -1093,6 +1177,9 @@
    "selected_by_percent": "29.1",
    "minutes": 1029,
    "yellow_cards": 4,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 29,
    "can_select": true
   },
   {
@@ -1118,6 +1205,9 @@
    "selected_by_percent": "30.1",
    "minutes": 1030,
    "yellow_cards": 0,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 30,
    "can_select": true
   },
   {
@@ -1143,6 +1233,9 @@
    "selected_by_percent": "31.1",
    "minutes": 1031,
    "yellow_cards": 1,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 31,
    "can_select": true
   },
   {
@@ -1168,6 +1261,9 @@
    "selected_by_percent": "32.1",
    "minutes": 1032,
    "yellow_cards": 2,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 32,
    "can_select": true
   },
   {
@@ -1193,6 +1289,9 @@
    "selected_by_percent": "33.1",
    "minutes": 1033,
    "yellow_cards": 3,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 33,
    "can_select": true
   },
   {
@@ -1218,6 +1317,9 @@
    "selected_by_percent": "34.1",
    "minutes": 1034,
    "yellow_cards": 4,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 34,
    "can_select": true
   },
   {
@@ -1243,6 +1345,9 @@
    "selected_by_percent": "35.1",
    "minutes": 1035,
    "yellow_cards": 0,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 35,
    "can_select": true
   },
   {
@@ -1268,6 +1373,9 @@
    "selected_by_percent": "36.1",
    "minutes": 1036,
    "yellow_cards": 1,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 36,
    "can_select": true
   },
   {
@@ -1293,6 +1401,9 @@
    "selected_by_percent": "37.1",
    "minutes": 1037,
    "yellow_cards": 2,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 37,
    "can_select": true
   },
   {
@@ -1318,6 +1429,9 @@
    "selected_by_percent": "38.1",
    "minutes": 1038,
    "yellow_cards": 3,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 38,
    "can_select": true
   },
   {
@@ -1343,6 +1457,9 @@
    "selected_by_percent": "39.1",
    "minutes": 1039,
    "yellow_cards": 4,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 39,
    "can_select": true
   },
   {
@@ -1368,6 +1485,9 @@
    "selected_by_percent": "0.1",
    "minutes": 1040,
    "yellow_cards": 0,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 40,
    "can_select": true
   },
   {
@@ -1393,6 +1513,9 @@
    "selected_by_percent": "1.1",
    "minutes": 1041,
    "yellow_cards": 1,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 41,
    "can_select": true
   },
   {
@@ -1418,6 +1541,9 @@
    "selected_by_percent": "2.1",
    "minutes": 1042,
    "yellow_cards": 2,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 42,
    "can_select": true
   },
   {
@@ -1443,6 +1569,9 @@
    "selected_by_percent": "3.1",
    "minutes": 1043,
    "yellow_cards": 3,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 43,
    "can_select": true
   },
   {
@@ -1468,6 +1597,9 @@
    "selected_by_percent": "4.1",
    "minutes": 1044,
    "yellow_cards": 4,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 44,
    "can_select": true
   },
   {
@@ -1493,6 +1625,9 @@
    "selected_by_percent": "5.1",
    "minutes": 1045,
    "yellow_cards": 0,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 45,
    "can_select": true
   },
   {
@@ -1518,6 +1653,9 @@
    "selected_by_percent": "6.1",
    "minutes": 1046,
    "yellow_cards": 1,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 46,
    "can_select": true
   },
   {
@@ -1543,6 +1681,9 @@
    "selected_by_percent": "7.1",
    "minutes": 1047,
    "yellow_cards": 2,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 47,
    "can_select": true
   },
   {
@@ -1568,6 +1709,9 @@
    "selected_by_percent": "8.1",
    "minutes": 1048,
    "yellow_cards": 3,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 48,
    "can_select": true
   },
   {
@@ -1593,6 +1737,9 @@
    "selected_by_percent": "9.1",
    "minutes": 1049,
    "yellow_cards": 4,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 49,
    "can_select": true
   },
   {
@@ -1618,6 +1765,9 @@
    "selected_by_percent": "10.1",
    "minutes": 1050,
    "yellow_cards": 0,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 0,
    "can_select": true
   },
   {
@@ -1643,6 +1793,9 @@
    "selected_by_percent": "11.1",
    "minutes": 1051,
    "yellow_cards": 1,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 1,
    "can_select": true
   },
   {
@@ -1668,6 +1821,9 @@
    "selected_by_percent": "12.1",
    "minutes": 1052,
    "yellow_cards": 2,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 2,
    "can_select": true
   },
   {
@@ -1693,6 +1849,9 @@
    "selected_by_percent": "13.1",
    "minutes": 1053,
    "yellow_cards": 3,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 3,
    "can_select": true
   },
   {
@@ -1718,6 +1877,9 @@
    "selected_by_percent": "14.1",
    "minutes": 1054,
    "yellow_cards": 4,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 4,
    "can_select": true
   },
   {
@@ -1743,6 +1905,9 @@
    "selected_by_percent": "15.1",
    "minutes": 1055,
    "yellow_cards": 0,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 5,
    "can_select": true
   },
   {
@@ -1768,6 +1933,9 @@
    "selected_by_percent": "16.1",
    "minutes": 1056,
    "yellow_cards": 1,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 6,
    "can_select": true
   },
   {
@@ -1793,6 +1961,9 @@
    "selected_by_percent": "17.1",
    "minutes": 1057,
    "yellow_cards": 2,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 7,
    "can_select": true
   },
   {
@@ -1818,6 +1989,9 @@
    "selected_by_percent": "18.1",
    "minutes": 1058,
    "yellow_cards": 3,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 8,
    "can_select": true
   },
   {
@@ -1843,6 +2017,9 @@
    "selected_by_percent": "19.1",
    "minutes": 1059,
    "yellow_cards": 4,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 9,
    "can_select": true
   },
   {
@@ -1868,6 +2045,9 @@
    "selected_by_percent": "20.1",
    "minutes": 1060,
    "yellow_cards": 0,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 10,
    "can_select": true
   },
   {
@@ -1893,6 +2073,9 @@
    "selected_by_percent": "21.1",
    "minutes": 1061,
    "yellow_cards": 1,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 11,
    "can_select": true
   },
   {
@@ -1918,6 +2101,9 @@
    "selected_by_percent": "22.1",
    "minutes": 1062,
    "yellow_cards": 2,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 12,
    "can_select": true
   },
   {
@@ -1943,6 +2129,9 @@
    "selected_by_percent": "23.1",
    "minutes": 1063,
    "yellow_cards": 3,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 13,
    "can_select": true
   },
   {
@@ -1968,6 +2157,9 @@
    "selected_by_percent": "24.1",
    "minutes": 1064,
    "yellow_cards": 4,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 14,
    "can_select": true
   },
   {
@@ -1993,6 +2185,9 @@
    "selected_by_percent": "25.1",
    "minutes": 1065,
    "yellow_cards": 0,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 15,
    "can_select": true
   },
   {
@@ -2018,6 +2213,9 @@
    "selected_by_percent": "26.1",
    "minutes": 1066,
    "yellow_cards": 1,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 16,
    "can_select": true
   },
   {
@@ -2043,6 +2241,9 @@
    "selected_by_percent": "27.1",
    "minutes": 1067,
    "yellow_cards": 2,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 17,
    "can_select": true
   },
   {
@@ -2068,6 +2269,9 @@
    "selected_by_percent": "28.1",
    "minutes": 1068,
    "yellow_cards": 3,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 18,
    "can_select": true
   },
   {
@@ -2093,6 +2297,9 @@
    "selected_by_percent": "29.1",
    "minutes": 1069,
    "yellow_cards": 4,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 19,
    "can_select": true
   },
   {
@@ -2118,6 +2325,9 @@
    "selected_by_percent": "30.1",
    "minutes": 1070,
    "yellow_cards": 0,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 20,
    "can_select": true
   },
   {
@@ -2143,6 +2353,9 @@
    "selected_by_percent": "31.1",
    "minutes": 1071,
    "yellow_cards": 1,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 21,
    "can_select": true
   },
   {
@@ -2168,6 +2381,9 @@
    "selected_by_percent": "32.1",
    "minutes": 1072,
    "yellow_cards": 2,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 22,
    "can_select": true
   },
   {
@@ -2193,6 +2409,9 @@
    "selected_by_percent": "33.1",
    "minutes": 1073,
    "yellow_cards": 3,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 23,
    "can_select": true
   },
   {
@@ -2218,6 +2437,9 @@
    "selected_by_percent": "34.1",
    "minutes": 1074,
    "yellow_cards": 4,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 24,
    "can_select": true
   },
   {
@@ -2243,6 +2465,9 @@
    "selected_by_percent": "35.1",
    "minutes": 1075,
    "yellow_cards": 0,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 25,
    "can_select": true
   },
   {
@@ -2268,6 +2493,9 @@
    "selected_by_percent": "36.1",
    "minutes": 1076,
    "yellow_cards": 1,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 26,
    "can_select": true
   },
   {
@@ -2293,6 +2521,9 @@
    "selected_by_percent": "37.1",
    "minutes": 1077,
    "yellow_cards": 2,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 27,
    "can_select": true
   },
   {
@@ -2318,6 +2549,9 @@
    "selected_by_percent": "38.1",
    "minutes": 1078,
    "yellow_cards": 3,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 28,
    "can_select": true
   },
   {
@@ -2343,6 +2577,9 @@
    "selected_by_percent": "39.1",
    "minutes": 1079,
    "yellow_cards": 4,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 29,
    "can_select": true
   },
   {
@@ -2368,6 +2605,9 @@
    "selected_by_percent": "0.1",
    "minutes": 1080,
    "yellow_cards": 0,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 30,
    "can_select": true
   },
   {
@@ -2393,6 +2633,9 @@
    "selected_by_percent": "1.1",
    "minutes": 1081,
    "yellow_cards": 1,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 31,
    "can_select": true
   },
   {
@@ -2418,6 +2661,9 @@
    "selected_by_percent": "2.1",
    "minutes": 1082,
    "yellow_cards": 2,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 32,
    "can_select": true
   },
   {
@@ -2443,6 +2689,9 @@
    "selected_by_percent": "3.1",
    "minutes": 1083,
    "yellow_cards": 3,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 33,
    "can_select": true
   },
   {
@@ -2468,6 +2717,9 @@
    "selected_by_percent": "4.1",
    "minutes": 1084,
    "yellow_cards": 4,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 34,
    "can_select": true
   },
   {
@@ -2493,6 +2745,9 @@
    "selected_by_percent": "5.1",
    "minutes": 1085,
    "yellow_cards": 0,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 35,
    "can_select": true
   },
   {
@@ -2518,6 +2773,9 @@
    "selected_by_percent": "6.1",
    "minutes": 1086,
    "yellow_cards": 1,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 36,
    "can_select": true
   },
   {
@@ -2543,6 +2801,9 @@
    "selected_by_percent": "7.1",
    "minutes": 1087,
    "yellow_cards": 2,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 37,
    "can_select": true
   },
   {
@@ -2568,6 +2829,9 @@
    "selected_by_percent": "8.1",
    "minutes": 1088,
    "yellow_cards": 3,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 38,
    "can_select": true
   },
   {
@@ -2593,6 +2857,9 @@
    "selected_by_percent": "9.1",
    "minutes": 1089,
    "yellow_cards": 4,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 39,
    "can_select": true
   },
   {
@@ -2618,6 +2885,9 @@
    "selected_by_percent": "10.1",
    "minutes": 1090,
    "yellow_cards": 0,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 40,
    "can_select": true
   },
   {
@@ -2643,6 +2913,9 @@
    "selected_by_percent": "11.1",
    "minutes": 1091,
    "yellow_cards": 1,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 41,
    "can_select": true
   },
   {
@@ -2668,6 +2941,9 @@
    "selected_by_percent": "12.1",
    "minutes": 1092,
    "yellow_cards": 2,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 42,
    "can_select": true
   },
   {
@@ -2693,6 +2969,9 @@
    "selected_by_percent": "13.1",
    "minutes": 1093,
    "yellow_cards": 3,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 43,
    "can_select": true
   },
   {
@@ -2718,6 +2997,9 @@
    "selected_by_percent": "14.1",
    "minutes": 1094,
    "yellow_cards": 4,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 44,
    "can_select": true
   },
   {
@@ -2743,6 +3025,9 @@
    "selected_by_percent": "15.1",
    "minutes": 1095,
    "yellow_cards": 0,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 45,
    "can_select": true
   },
   {
@@ -2768,6 +3053,9 @@
    "selected_by_percent": "16.1",
    "minutes": 1096,
    "yellow_cards": 1,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 46,
    "can_select": true
   },
   {
@@ -2793,6 +3081,9 @@
    "selected_by_percent": "17.1",
    "minutes": 1097,
    "yellow_cards": 2,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 47,
    "can_select": true
   },
   {
@@ -2818,6 +3109,9 @@
    "selected_by_percent": "18.1",
    "minutes": 1098,
    "yellow_cards": 3,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 48,
    "can_select": true
   },
   {
@@ -2843,6 +3137,9 @@
    "selected_by_percent": "19.1",
    "minutes": 1099,
    "yellow_cards": 4,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 49,
    "can_select": true
   },
   {
@@ -2868,6 +3165,9 @@
    "selected_by_percent": "20.1",
    "minutes": 1100,
    "yellow_cards": 0,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 0,
    "can_select": true
   },
   {
@@ -2893,6 +3193,9 @@
    "selected_by_percent": "21.1",
    "minutes": 1101,
    "yellow_cards": 1,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 1,
    "can_select": true
   },
   {
@@ -2918,6 +3221,9 @@
    "selected_by_percent": "22.1",
    "minutes": 1102,
    "yellow_cards": 2,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 2,
    "can_select": true
   },
   {
@@ -2943,6 +3249,9 @@
    "selected_by_percent": "23.1",
    "minutes": 1103,
    "yellow_cards": 3,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 3,
    "can_select": true
   },
   {
@@ -2968,6 +3277,9 @@
    "selected_by_percent": "24.1",
    "minutes": 1104,
    "yellow_cards": 4,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 4,
    "can_select": true
   },
   {
@@ -2993,6 +3305,9 @@
    "selected_by_percent": "25.1",
    "minutes": 1105,
    "yellow_cards": 0,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 5,
    "can_select": true
   },
   {
@@ -3018,6 +3333,9 @@
    "selected_by_percent": "26.1",
    "minutes": 1106,
    "yellow_cards": 1,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 6,
    "can_select": true
   },
   {
@@ -3043,6 +3361,9 @@
    "selected_by_percent": "27.1",
    "minutes": 1107,
    "yellow_cards": 2,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 7,
    "can_select": true
   },
   {
@@ -3068,6 +3389,9 @@
    "selected_by_percent": "28.1",
    "minutes": 1108,
    "yellow_cards": 3,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 8,
    "can_select": true
   },
   {
@@ -3093,6 +3417,9 @@
    "selected_by_percent": "29.1",
    "minutes": 1109,
    "yellow_cards": 4,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 9,
    "can_select": true
   },
   {
@@ -3118,6 +3445,9 @@
    "selected_by_percent": "30.1",
    "minutes": 1110,
    "yellow_cards": 0,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 10,
    "can_select": true
   },
   {
@@ -3143,6 +3473,9 @@
    "selected_by_percent": "31.1",
    "minutes": 1111,
    "yellow_cards": 1,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 11,
    "can_select": true
   },
   {
@@ -3168,6 +3501,9 @@
    "selected_by_percent": "32.1",
    "minutes": 1112,
    "yellow_cards": 2,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 12,
    "can_select": true
   },
   {
@@ -3193,6 +3529,9 @@
    "selected_by_percent": "33.1",
    "minutes": 1113,
    "yellow_cards": 3,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 13,
    "can_select": true
   },
   {
@@ -3218,6 +3557,9 @@
    "selected_by_percent": "34.1",
    "minutes": 1114,
    "yellow_cards": 4,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 14,
    "can_select": true
   },
   {
@@ -3243,6 +3585,9 @@
    "selected_by_percent": "35.1",
    "minutes": 1115,
    "yellow_cards": 0,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 15,
    "can_select": true
   },
   {
@@ -3268,6 +3613,9 @@
    "selected_by_percent": "36.1",
    "minutes": 1116,
    "yellow_cards": 1,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 16,
    "can_select": true
   },
   {
@@ -3293,6 +3641,9 @@
    "selected_by_percent": "37.1",
    "minutes": 1117,
    "yellow_cards": 2,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 17,
    "can_select": true
   },
   {
@@ -3318,6 +3669,9 @@
    "selected_by_percent": "38.1",
    "minutes": 1118,
    "yellow_cards": 3,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 18,
    "can_select": true
   },
   {
@@ -3343,6 +3697,9 @@
    "selected_by_percent": "39.1",
    "minutes": 1119,
    "yellow_cards": 4,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 19,
    "can_select": true
   },
   {
@@ -3368,6 +3725,9 @@
    "selected_by_percent": "0.1",
    "minutes": 1120,
    "yellow_cards": 0,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 20,
    "can_select": true
   },
   {
@@ -3393,6 +3753,9 @@
    "selected_by_percent": "1.1",
    "minutes": 1121,
    "yellow_cards": 1,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 21,
    "can_select": true
   },
   {
@@ -3418,6 +3781,9 @@
    "selected_by_percent": "2.1",
    "minutes": 1122,
    "yellow_cards": 2,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 22,
    "can_select": true
   },
   {
@@ -3443,6 +3809,9 @@
    "selected_by_percent": "3.1",
    "minutes": 1123,
    "yellow_cards": 3,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 23,
    "can_select": true
   },
   {
@@ -3468,6 +3837,9 @@
    "selected_by_percent": "4.1",
    "minutes": 1124,
    "yellow_cards": 4,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 24,
    "can_select": true
   },
   {
@@ -3493,6 +3865,9 @@
    "selected_by_percent": "5.1",
    "minutes": 1125,
    "yellow_cards": 0,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 25,
    "can_select": true
   },
   {
@@ -3518,6 +3893,9 @@
    "selected_by_percent": "6.1",
    "minutes": 1126,
    "yellow_cards": 1,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 26,
    "can_select": true
   },
   {
@@ -3543,6 +3921,9 @@
    "selected_by_percent": "7.1",
    "minutes": 1127,
    "yellow_cards": 2,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 27,
    "can_select": true
   },
   {
@@ -3568,6 +3949,9 @@
    "selected_by_percent": "8.1",
    "minutes": 1128,
    "yellow_cards": 3,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 28,
    "can_select": true
   },
   {
@@ -3593,6 +3977,9 @@
    "selected_by_percent": "9.1",
    "minutes": 1129,
    "yellow_cards": 4,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 29,
    "can_select": true
   },
   {
@@ -3618,6 +4005,9 @@
    "selected_by_percent": "10.1",
    "minutes": 1130,
    "yellow_cards": 0,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 30,
    "can_select": true
   },
   {
@@ -3643,6 +4033,9 @@
    "selected_by_percent": "11.1",
    "minutes": 1131,
    "yellow_cards": 1,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 31,
    "can_select": true
   },
   {
@@ -3668,6 +4061,9 @@
    "selected_by_percent": "12.1",
    "minutes": 1132,
    "yellow_cards": 2,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 32,
    "can_select": true
   },
   {
@@ -3693,6 +4089,9 @@
    "selected_by_percent": "13.1",
    "minutes": 1133,
    "yellow_cards": 3,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 33,
    "can_select": true
   },
   {
@@ -3718,6 +4117,9 @@
    "selected_by_percent": "14.1",
    "minutes": 1134,
    "yellow_cards": 4,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 34,
    "can_select": true
   },
   {
@@ -3743,6 +4145,9 @@
    "selected_by_percent": "15.1",
    "minutes": 1135,
    "yellow_cards": 0,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 35,
    "can_select": true
   },
   {
@@ -3768,6 +4173,9 @@
    "selected_by_percent": "16.1",
    "minutes": 1136,
    "yellow_cards": 1,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 36,
    "can_select": true
   },
   {
@@ -3793,6 +4201,9 @@
    "selected_by_percent": "17.1",
    "minutes": 1137,
    "yellow_cards": 2,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 37,
    "can_select": true
   },
   {
@@ -3818,6 +4229,9 @@
    "selected_by_percent": "18.1",
    "minutes": 1138,
    "yellow_cards": 3,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 38,
    "can_select": true
   },
   {
@@ -3843,6 +4257,9 @@
    "selected_by_percent": "19.1",
    "minutes": 1139,
    "yellow_cards": 4,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 39,
    "can_select": true
   },
   {
@@ -3868,6 +4285,9 @@
    "selected_by_percent": "20.1",
    "minutes": 1140,
    "yellow_cards": 0,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 40,
    "can_select": true
   },
   {
@@ -3893,6 +4313,9 @@
    "selected_by_percent": "21.1",
    "minutes": 1141,
    "yellow_cards": 1,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 41,
    "can_select": true
   },
   {
@@ -3918,6 +4341,9 @@
    "selected_by_percent": "22.1",
    "minutes": 1142,
    "yellow_cards": 2,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 42,
    "can_select": true
   },
   {
@@ -3943,6 +4369,9 @@
    "selected_by_percent": "23.1",
    "minutes": 1143,
    "yellow_cards": 3,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 43,
    "can_select": true
   },
   {
@@ -3968,6 +4397,9 @@
    "selected_by_percent": "24.1",
    "minutes": 1144,
    "yellow_cards": 4,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 44,
    "can_select": true
   },
   {
@@ -3993,6 +4425,9 @@
    "selected_by_percent": "25.1",
    "minutes": 1145,
    "yellow_cards": 0,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 45,
    "can_select": true
   },
   {
@@ -4018,6 +4453,9 @@
    "selected_by_percent": "26.1",
    "minutes": 1146,
    "yellow_cards": 1,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 46,
    "can_select": true
   },
   {
@@ -4043,6 +4481,9 @@
    "selected_by_percent": "27.1",
    "minutes": 1147,
    "yellow_cards": 2,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 47,
    "can_select": true
   },
   {
@@ -4068,6 +4509,9 @@
    "selected_by_percent": "28.1",
    "minutes": 1148,
    "yellow_cards": 3,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 48,
    "can_select": true
   },
   {
@@ -4093,6 +4537,9 @@
    "selected_by_percent": "29.1",
    "minutes": 1149,
    "yellow_cards": 4,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 49,
    "can_select": true
   },
   {
@@ -4118,6 +4565,9 @@
    "selected_by_percent": "30.1",
    "minutes": 1150,
    "yellow_cards": 0,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 0,
    "can_select": true
   },
   {
@@ -4143,6 +4593,9 @@
    "selected_by_percent": "31.1",
    "minutes": 1151,
    "yellow_cards": 1,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 1,
    "can_select": true
   },
   {
@@ -4168,6 +4621,9 @@
    "selected_by_percent": "32.1",
    "minutes": 1152,
    "yellow_cards": 2,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 2,
    "can_select": true
   },
   {
@@ -4193,6 +4649,9 @@
    "selected_by_percent": "33.1",
    "minutes": 1153,
    "yellow_cards": 3,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 3,
    "can_select": true
   },
   {
@@ -4218,6 +4677,9 @@
    "selected_by_percent": "34.1",
    "minutes": 1154,
    "yellow_cards": 4,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 4,
    "can_select": true
   },
   {
@@ -4243,6 +4705,9 @@
    "selected_by_percent": "35.1",
    "minutes": 1155,
    "yellow_cards": 0,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 5,
    "can_select": true
   },
   {
@@ -4268,6 +4733,9 @@
    "selected_by_percent": "36.1",
    "minutes": 1156,
    "yellow_cards": 1,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 6,
    "can_select": true
   },
   {
@@ -4293,6 +4761,9 @@
    "selected_by_percent": "37.1",
    "minutes": 1157,
    "yellow_cards": 2,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 7,
    "can_select": true
   },
   {
@@ -4318,6 +4789,9 @@
    "selected_by_percent": "38.1",
    "minutes": 1158,
    "yellow_cards": 3,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 8,
    "can_select": true
   },
   {
@@ -4343,6 +4817,9 @@
    "selected_by_percent": "39.1",
    "minutes": 1159,
    "yellow_cards": 4,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 9,
    "can_select": true
   },
   {
@@ -4368,6 +4845,9 @@
    "selected_by_percent": "0.1",
    "minutes": 1160,
    "yellow_cards": 0,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 10,
    "can_select": true
   },
   {
@@ -4393,6 +4873,9 @@
    "selected_by_percent": "1.1",
    "minutes": 1161,
    "yellow_cards": 1,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 11,
    "can_select": true
   },
   {
@@ -4418,6 +4901,9 @@
    "selected_by_percent": "2.1",
    "minutes": 1162,
    "yellow_cards": 2,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 12,
    "can_select": true
   },
   {
@@ -4443,6 +4929,9 @@
    "selected_by_percent": "3.1",
    "minutes": 1163,
    "yellow_cards": 3,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 13,
    "can_select": true
   },
   {
@@ -4468,6 +4957,9 @@
    "selected_by_percent": "4.1",
    "minutes": 1164,
    "yellow_cards": 4,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 14,
    "can_select": true
   },
   {
@@ -4493,6 +4985,9 @@
    "selected_by_percent": "5.1",
    "minutes": 1165,
    "yellow_cards": 0,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 15,
    "can_select": true
   },
   {
@@ -4518,6 +5013,9 @@
    "selected_by_percent": "6.1",
    "minutes": 1166,
    "yellow_cards": 1,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 16,
    "can_select": true
   },
   {
@@ -4543,6 +5041,9 @@
    "selected_by_percent": "7.1",
    "minutes": 1167,
    "yellow_cards": 2,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 17,
    "can_select": true
   },
   {
@@ -4568,6 +5069,9 @@
    "selected_by_percent": "8.1",
    "minutes": 1168,
    "yellow_cards": 3,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 18,
    "can_select": true
   },
   {
@@ -4593,6 +5097,9 @@
    "selected_by_percent": "9.1",
    "minutes": 1169,
    "yellow_cards": 4,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 19,
    "can_select": true
   },
   {
@@ -4618,6 +5125,9 @@
    "selected_by_percent": "10.1",
    "minutes": 1170,
    "yellow_cards": 0,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 20,
    "can_select": true
   },
   {
@@ -4643,6 +5153,9 @@
    "selected_by_percent": "11.1",
    "minutes": 1171,
    "yellow_cards": 1,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 21,
    "can_select": true
   },
   {
@@ -4668,6 +5181,9 @@
    "selected_by_percent": "12.1",
    "minutes": 1172,
    "yellow_cards": 2,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 22,
    "can_select": true
   },
   {
@@ -4693,6 +5209,9 @@
    "selected_by_percent": "13.1",
    "minutes": 1173,
    "yellow_cards": 3,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 23,
    "can_select": true
   },
   {
@@ -4718,6 +5237,9 @@
    "selected_by_percent": "14.1",
    "minutes": 1174,
    "yellow_cards": 4,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 24,
    "can_select": true
   },
   {
@@ -4743,6 +5265,9 @@
    "selected_by_percent": "15.1",
    "minutes": 1175,
    "yellow_cards": 0,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 25,
    "can_select": true
   },
   {
@@ -4768,6 +5293,9 @@
    "selected_by_percent": "16.1",
    "minutes": 1176,
    "yellow_cards": 1,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 26,
    "can_select": true
   },
   {
@@ -4793,6 +5321,9 @@
    "selected_by_percent": "17.1",
    "minutes": 1177,
    "yellow_cards": 2,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 27,
    "can_select": true
   },
   {
@@ -4818,6 +5349,9 @@
    "selected_by_percent": "18.1",
    "minutes": 1178,
    "yellow_cards": 3,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 28,
    "can_select": true
   },
   {
@@ -4843,6 +5377,9 @@
    "selected_by_percent": "19.1",
    "minutes": 1179,
    "yellow_cards": 4,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 29,
    "can_select": true
   },
   {
@@ -4868,6 +5405,9 @@
    "selected_by_percent": "20.1",
    "minutes": 1180,
    "yellow_cards": 0,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 30,
    "can_select": true
   },
   {
@@ -4893,6 +5433,9 @@
    "selected_by_percent": "21.1",
    "minutes": 1181,
    "yellow_cards": 1,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 31,
    "can_select": true
   },
   {
@@ -4918,6 +5461,9 @@
    "selected_by_percent": "22.1",
    "minutes": 1182,
    "yellow_cards": 2,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 32,
    "can_select": true
   },
   {
@@ -4943,6 +5489,9 @@
    "selected_by_percent": "23.1",
    "minutes": 1183,
    "yellow_cards": 3,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 33,
    "can_select": true
   },
   {
@@ -4968,6 +5517,9 @@
    "selected_by_percent": "24.1",
    "minutes": 1184,
    "yellow_cards": 4,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 34,
    "can_select": true
   },
   {
@@ -4993,6 +5545,9 @@
    "selected_by_percent": "25.1",
    "minutes": 1185,
    "yellow_cards": 0,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 35,
    "can_select": true
   },
   {
@@ -5018,6 +5573,9 @@
    "selected_by_percent": "26.1",
    "minutes": 1186,
    "yellow_cards": 1,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 36,
    "can_select": true
   },
   {
@@ -5043,6 +5601,9 @@
    "selected_by_percent": "27.1",
    "minutes": 1187,
    "yellow_cards": 2,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 37,
    "can_select": true
   },
   {
@@ -5068,6 +5629,9 @@
    "selected_by_percent": "28.1",
    "minutes": 1188,
    "yellow_cards": 3,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 38,
    "can_select": true
   },
   {
@@ -5093,6 +5657,9 @@
    "selected_by_percent": "29.1",
    "minutes": 1189,
    "yellow_cards": 4,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 39,
    "can_select": true
   },
   {
@@ -5118,6 +5685,9 @@
    "selected_by_percent": "30.1",
    "minutes": 1190,
    "yellow_cards": 0,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 40,
    "can_select": true
   },
   {
@@ -5143,6 +5713,9 @@
    "selected_by_percent": "31.1",
    "minutes": 1191,
    "yellow_cards": 1,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 41,
    "can_select": true
   },
   {
@@ -5168,6 +5741,9 @@
    "selected_by_percent": "32.1",
    "minutes": 1192,
    "yellow_cards": 2,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 42,
    "can_select": true
   },
   {
@@ -5193,6 +5769,9 @@
    "selected_by_percent": "33.1",
    "minutes": 1193,
    "yellow_cards": 3,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 43,
    "can_select": true
   },
   {
@@ -5218,6 +5797,9 @@
    "selected_by_percent": "34.1",
    "minutes": 1194,
    "yellow_cards": 4,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 44,
    "can_select": true
   },
   {
@@ -5243,6 +5825,9 @@
    "selected_by_percent": "35.1",
    "minutes": 1195,
    "yellow_cards": 0,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 45,
    "can_select": true
   },
   {
@@ -5268,6 +5853,9 @@
    "selected_by_percent": "36.1",
    "minutes": 1196,
    "yellow_cards": 1,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 46,
    "can_select": true
   },
   {
@@ -5293,6 +5881,9 @@
    "selected_by_percent": "37.1",
    "minutes": 1197,
    "yellow_cards": 2,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 47,
    "can_select": true
   },
   {
@@ -5318,6 +5909,9 @@
    "selected_by_percent": "38.1",
    "minutes": 1198,
    "yellow_cards": 3,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 48,
    "can_select": true
   },
   {
@@ -5343,6 +5937,9 @@
    "selected_by_percent": "39.1",
    "minutes": 1199,
    "yellow_cards": 4,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 49,
    "can_select": true
   },
   {
@@ -5368,6 +5965,9 @@
    "selected_by_percent": "0.1",
    "minutes": 1200,
    "yellow_cards": 0,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 0,
    "can_select": true
   },
   {
@@ -5393,6 +5993,9 @@
    "selected_by_percent": "1.1",
    "minutes": 1201,
    "yellow_cards": 1,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 1,
    "can_select": true
   },
   {
@@ -5418,6 +6021,9 @@
    "selected_by_percent": "2.1",
    "minutes": 1202,
    "yellow_cards": 2,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 2,
    "can_select": true
   },
   {
@@ -5443,6 +6049,9 @@
    "selected_by_percent": "3.1",
    "minutes": 1203,
    "yellow_cards": 3,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 3,
    "can_select": true
   },
   {
@@ -5468,6 +6077,9 @@
    "selected_by_percent": "4.1",
    "minutes": 1204,
    "yellow_cards": 4,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 4,
    "can_select": true
   },
   {
@@ -5493,6 +6105,9 @@
    "selected_by_percent": "5.1",
    "minutes": 1205,
    "yellow_cards": 0,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 5,
    "can_select": true
   },
   {
@@ -5518,6 +6133,9 @@
    "selected_by_percent": "6.1",
    "minutes": 1206,
    "yellow_cards": 1,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 6,
    "can_select": true
   },
   {
@@ -5543,6 +6161,9 @@
    "selected_by_percent": "7.1",
    "minutes": 1207,
    "yellow_cards": 2,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 7,
    "can_select": true
   },
   {
@@ -5568,6 +6189,9 @@
    "selected_by_percent": "8.1",
    "minutes": 1208,
    "yellow_cards": 3,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 8,
    "can_select": true
   },
   {
@@ -5593,6 +6217,9 @@
    "selected_by_percent": "9.1",
    "minutes": 1209,
    "yellow_cards": 4,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 9,
    "can_select": true
   },
   {
@@ -5618,6 +6245,9 @@
    "selected_by_percent": "10.1",
    "minutes": 1210,
    "yellow_cards": 0,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 10,
    "can_select": true
   },
   {
@@ -5643,6 +6273,9 @@
    "selected_by_percent": "11.1",
    "minutes": 1211,
    "yellow_cards": 1,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 11,
    "can_select": true
   },
   {
@@ -5668,6 +6301,9 @@
    "selected_by_percent": "12.1",
    "minutes": 1212,
    "yellow_cards": 2,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 12,
    "can_select": true
   },
   {
@@ -5693,6 +6329,9 @@
    "selected_by_percent": "13.1",
    "minutes": 1213,
    "yellow_cards": 3,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 13,
    "can_select": true
   },
   {
@@ -5718,6 +6357,9 @@
    "selected_by_percent": "14.1",
    "minutes": 1214,
    "yellow_cards": 4,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 14,
    "can_select": true
   },
   {
@@ -5743,6 +6385,9 @@
    "selected_by_percent": "15.1",
    "minutes": 1215,
    "yellow_cards": 0,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 15,
    "can_select": true
   },
   {
@@ -5768,6 +6413,9 @@
    "selected_by_percent": "16.1",
    "minutes": 1216,
    "yellow_cards": 1,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 16,
    "can_select": true
   },
   {
@@ -5793,6 +6441,9 @@
    "selected_by_percent": "17.1",
    "minutes": 1217,
    "yellow_cards": 2,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 17,
    "can_select": true
   },
   {
@@ -5818,6 +6469,9 @@
    "selected_by_percent": "18.1",
    "minutes": 1218,
    "yellow_cards": 3,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 18,
    "can_select": true
   },
   {
@@ -5843,6 +6497,9 @@
    "selected_by_percent": "19.1",
    "minutes": 1219,
    "yellow_cards": 4,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 19,
    "can_select": true
   },
   {
@@ -5868,6 +6525,9 @@
    "selected_by_percent": "20.1",
    "minutes": 1220,
    "yellow_cards": 0,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 20,
    "can_select": true
   },
   {
@@ -5893,6 +6553,9 @@
    "selected_by_percent": "21.1",
    "minutes": 1221,
    "yellow_cards": 1,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 21,
    "can_select": true
   },
   {
@@ -5918,6 +6581,9 @@
    "selected_by_percent": "22.1",
    "minutes": 1222,
    "yellow_cards": 2,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 22,
    "can_select": true
   },
   {
@@ -5943,6 +6609,9 @@
    "selected_by_percent": "23.1",
    "minutes": 1223,
    "yellow_cards": 3,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 23,
    "can_select": true
   },
   {
@@ -5968,6 +6637,9 @@
    "selected_by_percent": "24.1",
    "minutes": 1224,
    "yellow_cards": 4,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 24,
    "can_select": true
   },
   {
@@ -5993,6 +6665,9 @@
    "selected_by_percent": "25.1",
    "minutes": 1225,
    "yellow_cards": 0,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 25,
    "can_select": true
   },
   {
@@ -6018,6 +6693,9 @@
    "selected_by_percent": "26.1",
    "minutes": 1226,
    "yellow_cards": 1,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 26,
    "can_select": true
   },
   {
@@ -6043,6 +6721,9 @@
    "selected_by_percent": "27.1",
    "minutes": 1227,
    "yellow_cards": 2,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 27,
    "can_select": true
   },
   {
@@ -6068,6 +6749,9 @@
    "selected_by_percent": "28.1",
    "minutes": 1228,
    "yellow_cards": 3,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 28,
    "can_select": true
   },
   {
@@ -6093,6 +6777,9 @@
    "selected_by_percent": "29.1",
    "minutes": 1229,
    "yellow_cards": 4,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 29,
    "can_select": true
   },
   {
@@ -6118,6 +6805,9 @@
    "selected_by_percent": "30.1",
    "minutes": 1230,
    "yellow_cards": 0,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 30,
    "can_select": true
   },
   {
@@ -6143,6 +6833,9 @@
    "selected_by_percent": "31.1",
    "minutes": 1231,
    "yellow_cards": 1,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 31,
    "can_select": true
   },
   {
@@ -6168,6 +6861,9 @@
    "selected_by_percent": "32.1",
    "minutes": 1232,
    "yellow_cards": 2,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 32,
    "can_select": true
   },
   {
@@ -6193,6 +6889,9 @@
    "selected_by_percent": "33.1",
    "minutes": 1233,
    "yellow_cards": 3,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 33,
    "can_select": true
   },
   {
@@ -6218,6 +6917,9 @@
    "selected_by_percent": "34.1",
    "minutes": 1234,
    "yellow_cards": 4,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 34,
    "can_select": true
   },
   {
@@ -6243,6 +6945,9 @@
    "selected_by_percent": "35.1",
    "minutes": 1235,
    "yellow_cards": 0,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 35,
    "can_select": true
   },
   {
@@ -6268,6 +6973,9 @@
    "selected_by_percent": "36.1",
    "minutes": 1236,
    "yellow_cards": 1,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 36,
    "can_select": true
   },
   {
@@ -6293,6 +7001,9 @@
    "selected_by_percent": "37.1",
    "minutes": 1237,
    "yellow_cards": 2,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 37,
    "can_select": true
   },
   {
@@ -6318,6 +7029,9 @@
    "selected_by_percent": "38.1",
    "minutes": 1238,
    "yellow_cards": 3,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 38,
    "can_select": true
   },
   {
@@ -6343,6 +7057,9 @@
    "selected_by_percent": "39.1",
    "minutes": 1239,
    "yellow_cards": 4,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 39,
    "can_select": true
   },
   {
@@ -6368,6 +7085,9 @@
    "selected_by_percent": "0.1",
    "minutes": 1240,
    "yellow_cards": 0,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 40,
    "can_select": true
   },
   {
@@ -6393,6 +7113,9 @@
    "selected_by_percent": "1.1",
    "minutes": 1241,
    "yellow_cards": 1,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 41,
    "can_select": true
   },
   {
@@ -6418,6 +7141,9 @@
    "selected_by_percent": "2.1",
    "minutes": 1242,
    "yellow_cards": 2,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 42,
    "can_select": true
   },
   {
@@ -6443,6 +7169,9 @@
    "selected_by_percent": "3.1",
    "minutes": 1243,
    "yellow_cards": 3,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 43,
    "can_select": true
   },
   {
@@ -6468,6 +7197,9 @@
    "selected_by_percent": "4.1",
    "minutes": 1244,
    "yellow_cards": 4,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 44,
    "can_select": true
   },
   {
@@ -6493,6 +7225,9 @@
    "selected_by_percent": "5.1",
    "minutes": 1245,
    "yellow_cards": 0,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 45,
    "can_select": true
   },
   {
@@ -6518,6 +7253,9 @@
    "selected_by_percent": "6.1",
    "minutes": 1246,
    "yellow_cards": 1,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 46,
    "can_select": true
   },
   {
@@ -6543,6 +7281,9 @@
    "selected_by_percent": "7.1",
    "minutes": 1247,
    "yellow_cards": 2,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 47,
    "can_select": true
   },
   {
@@ -6568,6 +7309,9 @@
    "selected_by_percent": "8.1",
    "minutes": 1248,
    "yellow_cards": 3,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 48,
    "can_select": true
   },
   {
@@ -6593,6 +7337,9 @@
    "selected_by_percent": "9.1",
    "minutes": 1249,
    "yellow_cards": 4,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 49,
    "can_select": true
   },
   {
@@ -6618,6 +7365,9 @@
    "selected_by_percent": "10.1",
    "minutes": 1250,
    "yellow_cards": 0,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 0,
    "can_select": true
   },
   {
@@ -6643,6 +7393,9 @@
    "selected_by_percent": "11.1",
    "minutes": 1251,
    "yellow_cards": 1,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 1,
    "can_select": true
   },
   {
@@ -6668,6 +7421,9 @@
    "selected_by_percent": "12.1",
    "minutes": 1252,
    "yellow_cards": 2,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 2,
    "can_select": true
   },
   {
@@ -6693,6 +7449,9 @@
    "selected_by_percent": "13.1",
    "minutes": 1253,
    "yellow_cards": 3,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 3,
    "can_select": true
   },
   {
@@ -6718,6 +7477,9 @@
    "selected_by_percent": "14.1",
    "minutes": 1254,
    "yellow_cards": 4,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 4,
    "can_select": true
   },
   {
@@ -6743,6 +7505,9 @@
    "selected_by_percent": "15.1",
    "minutes": 1255,
    "yellow_cards": 0,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 5,
    "can_select": true
   },
   {
@@ -6768,6 +7533,9 @@
    "selected_by_percent": "16.1",
    "minutes": 1256,
    "yellow_cards": 1,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 6,
    "can_select": true
   },
   {
@@ -6793,6 +7561,9 @@
    "selected_by_percent": "17.1",
    "minutes": 1257,
    "yellow_cards": 2,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 7,
    "can_select": true
   },
   {
@@ -6818,6 +7589,9 @@
    "selected_by_percent": "18.1",
    "minutes": 1258,
    "yellow_cards": 3,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 8,
    "can_select": true
   },
   {
@@ -6843,6 +7617,9 @@
    "selected_by_percent": "19.1",
    "minutes": 1259,
    "yellow_cards": 4,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 9,
    "can_select": true
   },
   {
@@ -6868,6 +7645,9 @@
    "selected_by_percent": "20.1",
    "minutes": 1260,
    "yellow_cards": 0,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 10,
    "can_select": true
   },
   {
@@ -6893,6 +7673,9 @@
    "selected_by_percent": "21.1",
    "minutes": 1261,
    "yellow_cards": 1,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 11,
    "can_select": true
   },
   {
@@ -6918,6 +7701,9 @@
    "selected_by_percent": "22.1",
    "minutes": 1262,
    "yellow_cards": 2,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 12,
    "can_select": true
   },
   {
@@ -6943,6 +7729,9 @@
    "selected_by_percent": "23.1",
    "minutes": 1263,
    "yellow_cards": 3,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 13,
    "can_select": true
   },
   {
@@ -6968,6 +7757,9 @@
    "selected_by_percent": "24.1",
    "minutes": 1264,
    "yellow_cards": 4,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 14,
    "can_select": true
   },
   {
@@ -6993,6 +7785,9 @@
    "selected_by_percent": "25.1",
    "minutes": 1265,
    "yellow_cards": 0,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 15,
    "can_select": true
   },
   {
@@ -7018,6 +7813,9 @@
    "selected_by_percent": "26.1",
    "minutes": 1266,
    "yellow_cards": 1,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 16,
    "can_select": true
   },
   {
@@ -7043,6 +7841,9 @@
    "selected_by_percent": "27.1",
    "minutes": 1267,
    "yellow_cards": 2,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 17,
    "can_select": true
   },
   {
@@ -7068,6 +7869,9 @@
    "selected_by_percent": "28.1",
    "minutes": 1268,
    "yellow_cards": 3,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 18,
    "can_select": true
   },
   {
@@ -7093,6 +7897,9 @@
    "selected_by_percent": "29.1",
    "minutes": 1269,
    "yellow_cards": 4,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 19,
    "can_select": true
   },
   {
@@ -7118,6 +7925,9 @@
    "selected_by_percent": "30.1",
    "minutes": 1270,
    "yellow_cards": 0,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 20,
    "can_select": true
   },
   {
@@ -7143,6 +7953,9 @@
    "selected_by_percent": "31.1",
    "minutes": 1271,
    "yellow_cards": 1,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 21,
    "can_select": true
   },
   {
@@ -7168,6 +7981,9 @@
    "selected_by_percent": "32.1",
    "minutes": 1272,
    "yellow_cards": 2,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 22,
    "can_select": true
   },
   {
@@ -7193,6 +8009,9 @@
    "selected_by_percent": "33.1",
    "minutes": 1273,
    "yellow_cards": 3,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 23,
    "can_select": true
   },
   {
@@ -7218,6 +8037,9 @@
    "selected_by_percent": "34.1",
    "minutes": 1274,
    "yellow_cards": 4,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 24,
    "can_select": true
   },
   {
@@ -7243,6 +8065,9 @@
    "selected_by_percent": "35.1",
    "minutes": 1275,
    "yellow_cards": 0,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 25,
    "can_select": true
   },
   {
@@ -7268,6 +8093,9 @@
    "selected_by_percent": "36.1",
    "minutes": 1276,
    "yellow_cards": 1,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 26,
    "can_select": true
   },
   {
@@ -7293,6 +8121,9 @@
    "selected_by_percent": "37.1",
    "minutes": 1277,
    "yellow_cards": 2,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 27,
    "can_select": true
   },
   {
@@ -7318,6 +8149,9 @@
    "selected_by_percent": "38.1",
    "minutes": 1278,
    "yellow_cards": 3,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 28,
    "can_select": true
   },
   {
@@ -7343,6 +8177,9 @@
    "selected_by_percent": "39.1",
    "minutes": 1279,
    "yellow_cards": 4,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 29,
    "can_select": true
   },
   {
@@ -7368,6 +8205,9 @@
    "selected_by_percent": "0.1",
    "minutes": 1280,
    "yellow_cards": 0,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 30,
    "can_select": true
   },
   {
@@ -7393,6 +8233,9 @@
    "selected_by_percent": "1.1",
    "minutes": 1281,
    "yellow_cards": 1,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 31,
    "can_select": true
   },
   {
@@ -7418,6 +8261,9 @@
    "selected_by_percent": "2.1",
    "minutes": 1282,
    "yellow_cards": 2,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 32,
    "can_select": true
   },
   {
@@ -7443,6 +8289,9 @@
    "selected_by_percent": "3.1",
    "minutes": 1283,
    "yellow_cards": 3,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 33,
    "can_select": true
   },
   {
@@ -7468,6 +8317,9 @@
    "selected_by_percent": "4.1",
    "minutes": 1284,
    "yellow_cards": 4,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 34,
    "can_select": true
   },
   {
@@ -7493,6 +8345,9 @@
    "selected_by_percent": "5.1",
    "minutes": 1285,
    "yellow_cards": 0,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 35,
    "can_select": true
   },
   {
@@ -7518,6 +8373,9 @@
    "selected_by_percent": "6.1",
    "minutes": 1286,
    "yellow_cards": 1,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 36,
    "can_select": true
   },
   {
@@ -7543,6 +8401,9 @@
    "selected_by_percent": "7.1",
    "minutes": 1287,
    "yellow_cards": 2,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 37,
    "can_select": true
   },
   {
@@ -7568,6 +8429,9 @@
    "selected_by_percent": "8.1",
    "minutes": 1288,
    "yellow_cards": 3,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 38,
    "can_select": true
   },
   {
@@ -7593,6 +8457,9 @@
    "selected_by_percent": "9.1",
    "minutes": 1289,
    "yellow_cards": 4,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 39,
    "can_select": true
   },
   {
@@ -7618,6 +8485,9 @@
    "selected_by_percent": "10.1",
    "minutes": 1290,
    "yellow_cards": 0,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 40,
    "can_select": true
   },
   {
@@ -7643,6 +8513,9 @@
    "selected_by_percent": "11.1",
    "minutes": 1291,
    "yellow_cards": 1,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 41,
    "can_select": true
   },
   {
@@ -7668,6 +8541,9 @@
    "selected_by_percent": "12.1",
    "minutes": 1292,
    "yellow_cards": 2,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 42,
    "can_select": true
   },
   {
@@ -7693,6 +8569,9 @@
    "selected_by_percent": "13.1",
    "minutes": 1293,
    "yellow_cards": 3,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 43,
    "can_select": true
   },
   {
@@ -7718,6 +8597,9 @@
    "selected_by_percent": "14.1",
    "minutes": 1294,
    "yellow_cards": 4,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 44,
    "can_select": true
   },
   {
@@ -7743,6 +8625,9 @@
    "selected_by_percent": "15.1",
    "minutes": 1295,
    "yellow_cards": 0,
+   "bonus": 1,
+   "saves": 0,
+   "defensive_contribution": 45,
    "can_select": true
   },
   {
@@ -7768,6 +8653,9 @@
    "selected_by_percent": "16.1",
    "minutes": 1296,
    "yellow_cards": 1,
+   "bonus": 2,
+   "saves": 0,
+   "defensive_contribution": 46,
    "can_select": true
   },
   {
@@ -7793,6 +8681,9 @@
    "selected_by_percent": "17.1",
    "minutes": 1297,
    "yellow_cards": 2,
+   "bonus": 3,
+   "saves": 0,
+   "defensive_contribution": 47,
    "can_select": true
   },
   {
@@ -7818,6 +8709,9 @@
    "selected_by_percent": "18.1",
    "minutes": 1298,
    "yellow_cards": 3,
+   "bonus": 4,
+   "saves": 0,
+   "defensive_contribution": 48,
    "can_select": true
   },
   {
@@ -7843,6 +8737,9 @@
    "selected_by_percent": "19.1",
    "minutes": 1299,
    "yellow_cards": 4,
+   "bonus": 5,
+   "saves": 0,
+   "defensive_contribution": 49,
    "can_select": true
   },
   {
@@ -7868,6 +8765,9 @@
    "selected_by_percent": "20.1",
    "minutes": 1300,
    "yellow_cards": 0,
+   "bonus": 0,
+   "saves": 0,
+   "defensive_contribution": 0,
    "can_select": true
   }
  ],

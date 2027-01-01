@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from statistics import fmean
 
+from .matchup import Matchups
 from .models import Bootstrap, Fixture, Player
 
 FPL_SOURCE = "FPL"
@@ -88,18 +89,33 @@ class ProjectionSet:
         return lines
 
 
-def fpl_projections(feed: Bootstrap, as_of: datetime, next_gameweek: int) -> list[Projection]:
-    """FPL's own ep_next. It covers the next gameweek only.
+def fpl_projections(
+    feed: Bootstrap, fixtures: Sequence[Fixture], as_of: datetime, next_gameweek: int
+) -> list[Projection]:
+    """One source built on FPL's data. It covers the next gameweek only.
+
+    It counts the opponent and venue where there is enough data, and is FPL's ep_next otherwise.
 
     Just after a deadline the feed can still point at the old gameweek, so its marker must agree.
     """
     if [event.id for event in feed.events if event.is_next] != [next_gameweek]:
         return []
-    return [
-        Projection(FPL_SOURCE, as_of, player.id, next_gameweek, player.ep_next)
-        for player in feed.elements
-        if player.ep_next is not None
-    ]
+    matchups = Matchups(fixtures)
+    found = []
+    for player in feed.elements:
+        if player.ep_next is None:
+            continue
+        points = matchups.points(player, next_gameweek)
+        found.append(
+            Projection(
+                FPL_SOURCE,
+                as_of,
+                player.id,
+                next_gameweek,
+                player.ep_next if points is None else points,
+            )
+        )
+    return found
 
 
 def combine(
@@ -114,7 +130,7 @@ def combine(
     if not gameweeks:
         raise ValueError("no gameweeks are left this season")
     notes = []
-    official = fpl_projections(feed, fpl_as_of, gameweeks[0])
+    official = fpl_projections(feed, fixtures, fpl_as_of, gameweeks[0])
     if not official:
         notes.append("FPL's own projection left out: the feed has not moved to the next gameweek")
 

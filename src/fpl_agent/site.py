@@ -199,8 +199,8 @@ def moves_text(adviser: Adviser, transfers: list[Transfer]) -> str:
     return ", ".join(f"{names[t.out].web_name} to {names[t.into].web_name}" for t in transfers)
 
 
-def form_only(adviser: Adviser, advice: Advice) -> bool:
-    """True if FPL is the only source. Its projection is recent form, cut for injury doubt."""
+def fpl_only(adviser: Adviser, advice: Advice) -> bool:
+    """True if our own model on FPL's data is the only source."""
     ids = [*advice.plan.starting, *advice.plan.bench]
     weeks = [adviser.projections.players[item][advice.gameweek] for item in ids]
     return all(set(week.by_source) <= {FPL_SOURCE} for week in weeks)
@@ -260,16 +260,9 @@ def render(
     if advice.gain:
         tiles[3] = (f"+{advice.gain:.1f}", "points gained over holding")
 
-    chosen = ""
-    if adviser.config.opponent_weight and form_only(adviser, advice):
-        ranked = sorted(plan.starting, key=lambda item: -adviser.captain_score(item))[:4]
-        listed = ", ".join(
-            f"{escape(players[item].web_name)} {adviser.captain_score(item):.1f}" for item in ranked
-        )
-        chosen = f"<p>Captain scores with the opponent counted: {listed}.</p>"
-
-    if note := adviser.captain_note(plan):
-        chosen += f"<p>{escape(note)}.</p>"
+    chosen = "".join(f"<p>{escape(note)}.</p>" for note in adviser.choice_notes(plan))
+    if adviser.choices.captain is None and not adviser.config.captain_counts_opponent:
+        chosen += "<p>The captain is picked on recent form.</p>"
 
     parts = [
         f"{DEFS}<nav><b>{label}</b>"
@@ -400,9 +393,9 @@ def _points_chart(
             f"<span>{escape(player.web_name)}</span><div>{bar}{text}</div></div>"
         )
     warning = (
-        " These come from FPL alone and follow recent form. They ignore the opponent, so treat "
-        "them as a rough guide."
-        if form_only(adviser, advice)
+        " These are estimated from each player's chances and minutes this season, the strength of "
+        "both clubs, and home or away. They are one estimate, so treat them as a guide."
+        if fpl_only(adviser, advice)
         else ""
     )
     return (
@@ -423,7 +416,6 @@ def _watch_list(adviser: Adviser, advice: Advice, clubs: dict[int, str]) -> str:
         player = adviser.players[player_id]
         return f"<div>{shirt(clubs[player.team])}<strong>{escape(player.web_name)}</strong></div>"
 
-    basis = ", on recent form only" if form_only(adviser, advice) else ""
     for item in advice.watch:
         status = [*item.problems, *(f"Wait for {text}" for text in item.waits)]
         change = ""
@@ -431,7 +423,7 @@ def _watch_list(adviser: Adviser, advice: Advice, clubs: dict[int, str]) -> str:
             down = " down" if item.next_points_change < 0 else ""
             change = (
                 f'<p><span class="big{down}">{item.next_points_change:+.1f}</span> '
-                f"projected points in GW{advice.gameweek}{basis}</p>"
+                f"projected points in GW{advice.gameweek}</p>"
             )
         rows.append(
             f'<li><div class="swap">{side(item.move.out)}{arrow}{side(item.move.into)}</div>'

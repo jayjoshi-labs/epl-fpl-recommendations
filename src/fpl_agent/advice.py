@@ -30,7 +30,6 @@ FORMATIONS = [
     for m in range(LINEUP_MIN["MID"], LINEUP_MAX["MID"] + 1)
     if LINEUP_MIN["FWD"] <= LINEUP_SIZE - 1 - d - m <= LINEUP_MAX["FWD"]
 ]
-MIN_MATCHES = 5  # a club needs this many results before its goals say much
 BEAM = 20  # partial transfer plans kept at each step
 BAN_YELLOWS, BAN_LAST_GAMEWEEK = 5, 19  # five bookings by the 19th match is a one-match ban
 
@@ -44,8 +43,16 @@ class AdviceLimits:
     min_start_chance: float
     transfer_tie: float
     starters_out_for_hit: int
-    opponent_weight: float
-    opponent_limit: float
+    captain_counts_opponent: bool
+
+
+@dataclass(frozen=True)
+class Choices:
+    """The owner's own picks for one gameweek. They replace the arithmetic, not the rules."""
+
+    captain: int | None = None
+    start: frozenset[int] = frozenset()
+    bench: frozenset[int] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -103,6 +110,7 @@ class Adviser:
         self.next = feed.upcoming_gameweeks(now)[0]
         self.owned = frozenset(team.selling_prices)
         self.chosen_captain: int | None = None  # the owner's pick, if he made one
+        self.choices = Choices()
         self.results = [
             match
             for match in fixtures
@@ -130,57 +138,32 @@ class Adviser:
             return chance / 100
         return min(chance / 100, week.minutes / (90 * week.matches), 1.0)
 
-    def opponent_factor(self, player_id: int) -> float:
-        """How much the next opponent and venue should move a projection that ignores them.
-
-        Attackers gain when the opponent concedes a lot, defenders when it scores little. Both are
-        measured against the average goals for that venue. 1.0 means no change.
-        """
-        player = self.players[player_id]
-        week = self.projections.players[player_id][self.next.id]
-        matches = self.matches(player_id, self.next.id)
-        if not matches or not self.results or not set(week.by_source) <= {FPL_SOURCE}:
-            return 1.0
-        home = sum(match.team_h_score for match in self.results) / len(self.results)
-        away = sum(match.team_a_score for match in self.results) / len(self.results)
-        average = (home + away) / 2
-        if not average:
-            return 1.0
-        changes = []
-        for match in matches:
-            at_home = match.team_h == player.team
-            rival = match.team_a if at_home else match.team_h
-            goals = [
-                (m.team_h_score, m.team_a_score)
-                if m.team_h == rival
-                else (m.team_a_score, m.team_h_score)
-                for m in self.results
-                if rival in (m.team_h, m.team_a)
-            ]
-            if len(goals) < MIN_MATCHES:
-                changes.append(0.0)
-                continue
-            if player.position in ("MID", "FWD"):
-                conceded = sum(against for _, against in goals) / len(goals)
-                change = conceded * (home if at_home else away) / average**2 - 1
-            else:
-                scored = sum(made for made, _ in goals) / len(goals)
-                change = 1 - scored * (away if at_home else home) / average**2
-            most = self.config.opponent_limit
-            changes.append(max(-most, min(most, change * self.config.opponent_weight)))
-        return 1 + sum(changes) / len(changes)
-
     def captain_score(self, player_id: int) -> float:
-        """Projected points, times the chance to start, with the opponent counted."""
-        return (
-            self.points(player_id, self.next.id)
-            * self.start_chance(player_id)
-            * self.opponent_factor(player_id)
-        )
+        """Points times the chance to start. FPL's part is recent form unless config says not."""
+        player = self.players[player_id]
+        points = self.points(player_id, self.next.id)
+        sources = dict(self.projections.players[player_id][self.next.id].by_source)
+        if (
+            FPL_SOURCE in sources
+            and player.ep_next is not None
+            and not self.config.captain_counts_opponent
+            and not is_out(player)
+        ):
+            sources[FPL_SOURCE] = player.ep_next
+            points = sum(sources.values()) / len(sources)
+        return points * self.start_chance(player_id)
 
-    def best_eleven(self, squad: Iterable[int], gameweek: int) -> list[int]:
+    def best_eleven(self, squad: Iterable[int], gameweek: int, chosen: bool = False) -> list[int]:
+        """The highest scoring valid lineup, built around the owner's own picks if asked."""
+
+        def score(player_id: int) -> float:
+            points = self.points(player_id, gameweek)
+            if chosen and player_id in self.choices.start and self.start_chance(player_id):
+                return points + 1000
+            return points - 1000 if chosen and player_id in self.choices.bench else points
+
         ranked: dict[str, list[int]] = {position: [] for position in LINEUP_MIN}
-        for player_id in sorted(squad, key=lambda item: (-self.points(item, gameweek), item)):
+        for player_id in sorted(squad, key=lambda item: (-score(item), item)):
             ranked[self.players[player_id].position].append(player_id)
         options = [
             [
@@ -190,7 +173,7 @@ class Adviser:
             ]
             for shape in FORMATIONS
         ]
-        return max(options, key=lambda ids: sum(self.points(item, gameweek) for item in ids))
+        return max(options, key=lambda ids: sum(score(item) for item in ids))
 
     def value(self, squad: Iterable[int]) -> float:
         """Points over the horizon from the best lineup each week, with the captain doubled."""
@@ -202,7 +185,7 @@ class Adviser:
 
     def plan(self, transfers: Sequence[Transfer] = ()) -> Plan:
         squad = self._after(transfers)
-        starting = self.best_eleven(squad, self.next.id)
+        starting = self.best_eleven(squad, self.next.id, chosen=True)
 
         def adjusted(player_id: int) -> float:
             return self.points(player_id, self.next.id) * self.start_chance(player_id)
@@ -221,19 +204,29 @@ class Adviser:
         close = gap <= self.config.captain_tie + 1e-9
         if close and self._ownership([second]) < self._ownership([first]):
             first, second = second, first
-        chosen = self.chosen_captain
+        chosen = self.choices.captain
         if chosen in likely and chosen != first:
             first, second = chosen, first
         return Plan(list(transfers), None, starting, bench, first, second)
 
-    def captain_note(self, plan: Plan) -> str:
-        """What to say about the owner's own captain pick, if he made one."""
-        if self.chosen_captain is None:
-            return ""
-        name = self.players[self.chosen_captain].web_name
-        if plan.captain == self.chosen_captain:
-            return f"{name} is my own pick for GW{self.next.id}"
-        return f"{name} was my pick, but he is not in the lineup or not likely to start"
+    def choice_notes(self, plan: Plan) -> list[str]:
+        """What to say about the owner's own picks, including any that could not be used."""
+        picks, notes = self.choices, []
+        if picks.captain is not None:
+            name = self.players[picks.captain].web_name
+            notes.append(
+                f"{name} is my own captain pick for GW{self.next.id}"
+                if plan.captain == picks.captain
+                else f"{name} was my captain pick, but is not in the lineup or not likely to start"
+            )
+        for player_id in sorted(picks.start):
+            name = self.players[player_id].web_name
+            notes.append(
+                f"{name} starts as my own pick"
+                if player_id in plan.starting
+                else f"{name} was my pick to start, but could not be used"
+            )
+        return notes
 
     def check(self, plan: Plan) -> Verdict:
         return check_plan(self.feed, self.team, plan, self.limits, self.now, self.chips_played)

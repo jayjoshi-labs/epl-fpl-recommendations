@@ -13,7 +13,8 @@ Read with this file, both in the repository root:
 Steps 1 to 4 of the build order are built, tested on made-up samples and checked against the live
 feed. For the week's advice, set `FPL_TEAM_ID` in `.env`, put moves made since the last
 deadline in `inputs/my_moves.yaml`, then run `fpl-agent recommend --publish`.
-Projections come from FPL's `ep_next` and the manual CSV only. No outside site is automated: none
+Projections come from our own model on FPL's data (`matchup.py`) and the manual CSV only. FPL's
+`ep_next` is only recent form, so it is used just for the captain and for players with little data. No outside site is automated: none
 clearly allows it, see `docs/source-terms.md`. Still missing from step 4: win, clean sheet and team
 goal odds, and the flip-flop check, which needs step 6. Never log in to FPL, never store FPL
 credentials, and never build code that changes the team.
@@ -75,10 +76,10 @@ Default is none. Suggest one only under the exception in `config.yaml`, and show
 ### Captain
 
 - Highest projected score, adjusted for minutes risk
-- Do not count the opponent for now. Jay turned this off on 31 Dec 2026 and wants to look at it again
-  in a few weeks. The code is kept: see `opponent_weight` in `config.yaml`
-- Jay can name his own captain for one gameweek in `captain.yaml`. It overrides the rule for that
-  gameweek only. Set it only when Jay says so
+- Pick the captain on recent form for now, without the opponent. Jay turned the opponent off on 31 Dec
+  2026 and wants to look at it again in a few weeks: `count_opponent` in `config.yaml`
+- Jay can name his own captain, starters and bench for one gameweek in `my_choices.yaml`. They
+  override the arithmetic for that gameweek only. Set them only when Jay says so
 - If the top two are within 0.3 points, take the lower-owned player
 - The vice-captain must be likely to start
 

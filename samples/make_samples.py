@@ -48,6 +48,9 @@ def make_player(player_id, club, element_type):
         "selected_by_percent": f"{player_id % 40}.1",
         "minutes": 1000 + player_id,
         "yellow_cards": player_id % 5,
+        "bonus": player_id % 6,
+        "saves": 0,
+        "defensive_contribution": player_id % 50,
         "can_select": True,
     }
 

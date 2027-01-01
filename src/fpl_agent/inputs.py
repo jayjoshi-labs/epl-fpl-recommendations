@@ -21,7 +21,7 @@ from pydantic import (
     model_validator,
 )
 
-from .advice import WatchedMove
+from .advice import Choices, WatchedMove
 from .compare import Comparison
 from .models import SQUAD_SIZE, Bootstrap, Player
 from .projections import FPL_SOURCE, Projection
@@ -163,17 +163,28 @@ def load_watchlist(path: Path, feed: Bootstrap) -> list[WatchedMove]:
     ]
 
 
-class CaptainFile(InputModel):
+class ChoicesFile(InputModel):
     gameweek: int
-    captain: PlayerName
+    captain: PlayerName | None = None
+    start: list[PlayerName] = []
+    bench: list[PlayerName] = []
 
 
-def load_captain(path: Path, feed: Bootstrap, gameweek: int) -> int | None:
-    """The owner's own captain, if he chose one for this gameweek."""
+def load_choices(path: Path, feed: Bootstrap, gameweek: int) -> Choices:
+    """The owner's own picks, if he made any for this gameweek."""
     if not path.exists():
-        return None
-    typed = _load(path, CaptainFile)
-    return find_player(feed, typed.captain).id if typed.gameweek == gameweek else None
+        return Choices()
+    typed = _load(path, ChoicesFile)
+    if typed.gameweek != gameweek:
+        return Choices()
+    start, bench = (
+        frozenset(find_player(feed, name).id for name in names)
+        for names in (typed.start, typed.bench)
+    )
+    if start & bench:
+        raise InputError(f"{path.name} has the same player starting and on the bench")
+    captain = find_player(feed, typed.captain).id if typed.captain else None
+    return Choices(captain, start, bench)
 
 
 class ComparedLine(InputModel):

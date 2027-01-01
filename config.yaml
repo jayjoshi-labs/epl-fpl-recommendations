@@ -22,10 +22,9 @@ projections:
 captain:
   tie_margin_points: 0.3     # within this, take the lower-owned player
   min_start_chance: 0.75     # captain and vice-captain must be at least this likely to start
-  # Off since 31 Dec 2026: Jay does not want the opponent counted for now. 0.5 turns it back on, so a
-  # side that concedes 20% more than average lifts an attacker by 10%. Only used if FPL is alone
-  opponent_weight: 0
-  opponent_limit: 0.3        # the most it can add or take away, as a share of the projection
+  # Off since 31 Dec 2026: Jay wants the captain picked on recent form for now. true uses the same
+  # projection as the lineup, which counts the opponent and home or away
+  count_opponent: false
 
 plan_changes:
   min_projection_move_per_gw: 0.5

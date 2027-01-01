@@ -1,4 +1,0 @@
-# Jay's own captain for one gameweek. It replaces the rule's pick for that gameweek only, and is
-# ignored if he is not in the lineup or not likely to start.
-gameweek: 19
-captain: Haaland

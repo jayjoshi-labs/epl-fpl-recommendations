@@ -70,6 +70,9 @@ class Player(FeedModel):
     selected_by_percent: Number
     minutes: int = Field(ge=0)
     yellow_cards: int = Field(ge=0)
+    bonus: int
+    saves: int = Field(ge=0)
+    defensive_contribution: int = Field(ge=0)
     can_select: bool  # False once a player has left the league
 
     @property
